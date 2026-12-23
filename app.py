@@ -215,6 +215,74 @@ CSS='''<style>
 [data-testid="stMain"] [data-testid="stVerticalBlockBorderWrapper"],
 [data-testid="stMain"] [data-testid="stVerticalBlock"][style*="border"]{background:#fff;border-radius:10px;}
 [data-testid="stMain"] iframe[title="streamlit.components.v1.html"]{border:0!important;width:100%!important;display:block;}
+
+/* Readable native widgets in the main panel, even when Streamlit Cloud uses a dark browser theme. */
+[data-testid="stMain"] [data-testid="stWidgetLabel"],
+[data-testid="stMain"] [data-testid="stWidgetLabel"] p,
+[data-testid="stMain"] [data-testid="stWidgetLabel"] span,
+[data-testid="stMain"] [data-testid="stWidgetLabel"] label,
+[data-testid="stMain"] label[data-testid="stWidgetLabel"]{
+  color:#193243!important;font-weight:600!important;opacity:1!important;
+}
+[data-testid="stMain"] [data-testid="stSelectbox"] label p,
+[data-testid="stMain"] [data-testid="stMultiSelect"] label p,
+[data-testid="stMain"] [data-testid="stSlider"] label p,
+[data-testid="stMain"] [data-testid="stRadio"] label p,
+[data-testid="stMain"] [data-testid="stCheckbox"] label p{
+  color:#193243!important;opacity:1!important;
+}
+[data-testid="stMain"] [data-baseweb="select"] > div{
+  background:#FFFFFF!important;color:#193243!important;
+  border-color:#AABBC9!important;border-radius:9px!important;
+}
+[data-testid="stMain"] [data-baseweb="select"] [data-baseweb="input"],
+[data-testid="stMain"] [data-testid="stTextInput"] [data-baseweb="input"]{
+  background:#FFFFFF!important;color:#193243!important;
+}
+[data-testid="stMain"] [data-baseweb="select"] input,
+[data-testid="stMain"] [data-baseweb="select"] [role="combobox"],
+[data-testid="stMain"] [data-baseweb="select"] [role="combobox"] div{
+  color:#193243!important;background:transparent!important;
+}
+[data-testid="stMain"] [data-baseweb="select"] > div svg{
+  color:#435664!important;fill:currentColor!important;
+}
+[data-testid="stMain"] [data-baseweb="select"] [data-baseweb="tag"]{
+  background:var(--topic-dark,#193243)!important;color:#FFFFFF!important;
+}
+[data-testid="stMain"] [data-baseweb="select"] [data-baseweb="tag"] *,
+[data-testid="stMain"] [data-baseweb="select"] [data-baseweb="tag"] svg{
+  color:#FFFFFF!important;fill:currentColor!important;
+}
+[data-testid="stMain"] [data-testid="stSlider"] [data-testid="stTickBarMin"],
+[data-testid="stMain"] [data-testid="stSlider"] [data-testid="stTickBarMax"],
+[data-testid="stMain"] [data-testid="stSlider"] [data-testid="stThumbValue"],
+[data-testid="stMain"] [data-testid="stSlider"] [role="slider"] + div,
+[data-testid="stMain"] [data-testid="stRadio"] label span{
+  color:#193243!important;
+}
+[data-testid="stMain"] [data-testid="stCaptionContainer"],
+[data-testid="stMain"] [data-testid="stCaptionContainer"] p{
+  color:#435664!important;
+}
+[data-baseweb="popover"] [role="listbox"],
+[data-baseweb="menu"][role="listbox"],
+[role="listbox"][data-baseweb="menu"]{
+  background:#FFFFFF!important;color:#193243!important;
+}
+[data-baseweb="popover"] [role="option"],
+[role="listbox"] [role="option"]{
+  background:#FFFFFF!important;color:#193243!important;
+}
+[data-baseweb="popover"] [role="option"] *,
+[role="listbox"] [role="option"] *{color:#193243!important;}
+[role="listbox"] [role="option"]:hover,
+[role="listbox"] [role="option"][aria-selected="true"]{background:#E4EDF4!important;color:#193243!important;}
+[data-testid="stMain"] [data-baseweb="select"] > div:focus-within{
+  border-color:var(--topic-accent,#087e79)!important;
+  box-shadow:0 0 0 2px color-mix(in srgb,var(--topic-accent,#087e79) 24%,transparent)!important;
+}
+
 @media(max-width:760px){[data-testid="stMain"] .block-container{padding-left:1rem;padding-right:1rem;}}
 </style>'''
 st.markdown(CSS,unsafe_allow_html=True)
@@ -273,6 +341,238 @@ def header(title,period,tag):
     chart_no=0;current_period=period
     title=PAGE_TITLES[NAMES.index(page)]
     st.markdown(f'<div class="topbar"><span>POTRET PEREKONOMIAN JATIM DILIHAT DARI 6 ASPEK</span><span class="stamp">2026 · Periode observasi bervariasi</span></div><div class="hero"><div class="eyebrow">{esc(tag)} / STATISTIK REGIONAL</div><h1>{esc(title)}</h1><p>{esc(PAGE_DESCRIPTIONS[NAMES.index(page)])}</p><div class="sub">Provinsi Jawa Timur · {esc(period)} · Observasi 2026</div></div>',unsafe_allow_html=True)
+
+
+# Research basis for the explanatory text only (not rendered in the dashboard):
+# PDRB definitions and accounting: https://jatim.bps.go.id/id/statistics-table/2/NDc5IzI%3D/-seri-2010--pdrb-menurut-lapangan-usaha--17-sektor--triwulanan.html
+# PDRB components: https://sirusa.web.bps.go.id/metadata/indikator/8c844c41-7cb6-90ba-3398-7493bea201f2
+# Agricultural units: https://www.bps.go.id/id/pressrelease/2026/02/02/2545/luas-panen-padi-pada-tahun-2025-mencapai-sekitar-11-32-juta-hektare-dengan-produksi-padi-sebanyak-60-21-juta-ton-gabah-kering-giling-gkg.html
+# Agronomy: https://repository.pertanian.go.id/server/api/core/bitstreams/b5ae8da8-c4db-4d4d-ae65-8fc7a59a9f30/content
+# Inflation: https://www.bi.go.id/id/fungsi-utama/moneter/inflasi/Default.aspx
+# Regional context: https://www.bi.go.id/id/publikasi/laporan/lpp/Pages/Laporan-Perekonomian-Provinsi-Jawa-Timur-November-2026.aspx
+# Investment location factors: https://ppid.bkpm.go.id/storage/file/pdf/1763458677_dkuespgISP.pdf
+# Trade: https://www.bps.go.id/id/statistics-table/2/MTc1MyMy/nilai-ekspor-migasnonmigas.html
+# Labor: https://sirusa.web.bps.go.id/sirusa/indikator/79826ec5-2b2c-e08c-859b-c86fe24036ee
+# Skills gap: https://www.worldbank.org/en/country/indonesia/publication/indonesia-growth-and-jobs-report-running-faster-for-longer-structural-transformation-productivity-and-good-jobs
+
+TOPIC_GUIDE = {1: {'defs': [('PDRB (Produk Domestik Regional Bruto)',
+               'Total nilai tambah barang dan jasa yang dihasilkan di Jawa Timur selama suatu periode.'),
+              ('ADHB / ADHK',
+               'Harga berlaku (ADHB) menunjukkan ukuran ekonomi dengan harga saat itu; harga konstan (ADHK) memakai harga '
+               'tahun dasar 2010 untuk melihat perubahan produksi riil.'),
+              ('Pertumbuhan Q-to-Q (%)',
+               'Persentase perubahan PDRB riil dari triwulan sebelumnya. Positif berarti output riil naik, negatif berarti '
+               'turun.'),
+              ('Pangsa sektor (%)',
+               'Bagian nilai PDRB nominal suatu lapangan usaha terhadap total PDRB. Contohnya industri pengolahan dan '
+               'pertanian.'),
+              ('Sumbangan pertumbuhan (pp)',
+               'Perubahan nilai tambah riil sebuah sektor dibanding total PDRB riil triwulan sebelumnya. Nilai positif '
+               'menambah laju pertumbuhan; nilai negatif menguranginya.'),
+              ('Konsumsi rumah tangga, LNPRT, pemerintah',
+               'Pengeluaran akhir masyarakat, lembaga nonprofit yang melayani rumah tangga, dan pemerintah.'),
+              ('PMTB & perubahan inventori',
+               'PMTB adalah penambahan aset tetap produktif, misalnya bangunan dan mesin. Inventori adalah perubahan '
+               'persediaan barang.'),
+              ('Ekspor dan impor PDRB',
+               'Arus barang/jasa keluar atau masuk wilayah, termasuk antardaerah dan luar negeri. Impor mengurangi '
+               'perhitungan PDRB pengeluaran.'),
+              ('Perubahan laju (pp)',
+               'Selisih dua angka pertumbuhan dalam poin persentase, bukan persentase perubahan relatif.')],
+     'drivers': [('Permintaan masyarakat',
+                  'Belanja rumah tangga dan pemerintah yang lebih tinggi dapat menambah permintaan terhadap barang dan '
+                  'jasa.'),
+                 ('Produksi dan produktivitas',
+                  'Peningkatan output sektor, penggunaan teknologi, serta ketersediaan tenaga kerja dapat memperbesar '
+                  'nilai tambah riil.'),
+                 ('Investasi fisik',
+                  'Pembentukan aset tetap menambah aktivitas ekonomi saat pembangunan dan dapat meningkatkan kapasitas '
+                  'produksi ke depan.'),
+                 ('Perdagangan',
+                  'Ekspor menambah permintaan atas output wilayah. Impor dikurangkan dalam PDRB karena sebagian kebutuhan '
+                  'dipenuhi produksi dari luar wilayah.'),
+                 ('Konteks Triwulan III 2026',
+                  'Kajian regional secara tahunan (YoY) menunjukkan konsumsi rumah tangga menguat dan ekspor neto membaik, '
+                  'tetapi pertumbuhan investasi dan konsumsi pemerintah lebih landai. Ini berbeda dari perbandingan Q-to-Q '
+                  'dalam grafik.')],
+     'extra': 'Untuk menguji faktor lain, diperlukan data pendapatan dan belanja masyarakat, produktivitas, tenaga kerja, '
+              'serta investasi fisik. Sumbangan pertumbuhan dari PDRB sendiri adalah dekomposisi akuntansi, bukan uji '
+              'sebab-akibat.'},
+ 2: {'defs': [('Produksi padi (ton GKG)',
+               'Hasil panen padi dalam bentuk gabah kering giling. Tidak sama dengan jumlah beras jadi.'),
+              ('Produksi jagung (ton)', 'Jagung pipilan kering dengan kadar air 14%, bukan jagung segar.'),
+              ('Produksi bulanan', 'Hasil produksi komoditas pada satu bulan.'),
+              ('Produksi kumulatif / agregat', 'Penjumlahan hasil produksi selama rentang bulan yang dipilih.'),
+              ('Kontribusi nasional (%)',
+               'Produksi Jawa Timur dibagi total produksi Indonesia pada komoditas dan periode yang sama, dikalikan 100%.'),
+              ('Peringkat nasional', 'Urutan provinsi berdasarkan total produksi pada rentang bulan yang dipilih.'),
+              ('Perubahan produksi MtM (%)',
+               'Perubahan produksi dibanding bulan sebelumnya. Angka positif berarti hasil produksi lebih banyak.'),
+              ('Bulan puncak', 'Bulan dengan produksi tertinggi; hasil ini mengikuti rentang bulan yang dipilih.')],
+     'drivers': [('Luas panen (hektare)',
+                  'Semakin luas lahan yang berhasil dipanen, potensi jumlah produksi bertambah jika produktivitas tidak '
+                  'berubah.'),
+                 ('Produktivitas (ton/hektare)',
+                  'Produksi secara sederhana adalah luas panen dikalikan hasil per hektare. Benih, pupuk, irigasi dan '
+                  'teknologi berperan pada hasil per hektare.'),
+                 ('Musim dan cuaca',
+                  'Jadwal tanam/panen, curah hujan, kekeringan, atau gangguan hama dapat mengubah luas panen dan hasil.'),
+                 ('Pasokan pangan dan harga',
+                  'Peningkatan hasil panen dapat menambah ketersediaan pangan dan mengurangi tekanan harga apabila '
+                  'permintaan serta distribusi relatif tetap.')],
+     'extra': 'Data tambahan: luas panen bulanan, produktivitas, curah hujan, irigasi, dan jadwal panen. Grafik produksi '
+              'saja belum menunjukkan penyebab perubahan panen.'},
+ 3: {'defs': [('IHK (Indeks Harga Konsumen)',
+               'Indeks yang menggambarkan tingkat harga sekeranjang barang dan jasa konsumsi. Tahun dasar 2022 = 100; '
+               'indeks 110 berarti tingkat harga sekitar 10% lebih tinggi daripada dasar.'),
+              ('IHK kelompok pengeluaran',
+               'Indeks untuk kategori tertentu, misalnya makanan, transportasi, perumahan, atau kesehatan.'),
+              ('Inflasi MtM (%)',
+               'Persentase kenaikan IHK dibanding bulan sebelumnya. Jika nilainya negatif, terjadi deflasi bulanan.'),
+              ('Perubahan IHK Januari–Oktober',
+               'Perubahan relatif indeks sejak Januari. Ini bukan inflasi tahunan atau inflasi tahun kalender resmi.'),
+              ('Harga komoditas (Rp/satuan)',
+               'Harga barang pangan tertentu, misalnya beras atau cabai, sesuai satuan komoditas.'),
+              ('Perubahan harga (%)',
+               'Selisih harga antarperiode dibagi harga awal, dikalikan 100%. Harga komoditas tunggal dapat bergerak '
+               'berbeda dari IHK umum.'),
+              ('Bulan inflasi tertinggi / deflasi',
+               'Bulan ketika perubahan IHK bulanan paling tinggi, atau bulan dengan nilai perubahan di bawah nol.')],
+     'drivers': [('Pasokan barang',
+                  'Panen terganggu atau distribusi tersendat dapat mengurangi ketersediaan barang sehingga harga naik.'),
+                 ('Permintaan konsumen',
+                  'Permintaan yang meningkat, misalnya saat hari besar, dapat mengangkat harga jika pasokan tidak ikut '
+                  'naik.'),
+                 ('Biaya dan harga yang diatur',
+                  'Kenaikan biaya bahan baku, transportasi, tarif, atau energi dapat diteruskan ke harga jual.'),
+                 ('Kurs dan harga global',
+                  'Rupiah yang melemah atau komoditas global lebih mahal dapat meningkatkan biaya impor.'),
+                 ('Konteks Triwulan III 2026',
+                  'Tekanan harga di Jawa Timur terkait kemarau panjang, biaya input peternakan, BBM nonsubsidi dan ongkos '
+                  'penerbangan, serta emas perhiasan. Konteks triwulanan ini tidak menjelaskan otomatis setiap kenaikan '
+                  'bulanan pada grafik.')],
+     'extra': 'Data tambahan: pasokan dan stok pangan, biaya transportasi, harga produsen, kurs, dan bobot/andil IHK. '
+              'Kenaikan indeks kelompok saja tidak menentukan seberapa besar sumbangannya terhadap IHK umum.'},
+ 4: {'defs': [('Realisasi investasi',
+               'Nilai penanaman modal yang telah dilaporkan terealisasi pada periode tertentu, bukan sekadar rencana '
+               'proyek.'),
+              ('PMDN (Penanaman Modal Dalam Negeri)',
+               'Investasi oleh penanam modal dalam negeri menggunakan modal dalam negeri.'),
+              ('PMA (Penanaman Modal Asing)',
+               'Investasi oleh penanam modal asing, termasuk investasi yang melibatkan mitra dalam negeri.'),
+              ('Agregat investasi (triliun rupiah)',
+               'Penjumlahan nilai investasi pada triwulan, kabupaten/kota, jenis modal, dan sektor yang sedang dipilih.'),
+              ('Sektor tujuan investasi',
+               'Bidang kegiatan ekonomi tempat modal ditanamkan, misalnya manufaktur atau perumahan.'),
+              ('Pangsa/konsentrasi wilayah (%)',
+               'Persentase investasi suatu daerah atau empat daerah teratas terhadap total pilihan. Pangsa tinggi berarti '
+               'modal terkumpul pada wilayah tertentu.'),
+              ('LKPM (Laporan Kegiatan Penanaman Modal)',
+               'Pelaporan perkembangan kegiatan usaha dan realisasi investasi. Nilai ini tidak identik dengan PMTB dalam '
+               'PDRB.'),
+              ('Cakupan wilayah/sektor',
+               'Jumlah kategori yang memiliki data pada filter aktif; bukan jumlah proyek atau jumlah investor.')],
+     'drivers': [('Akses pasar dan infrastruktur',
+                  'Jalan, pelabuhan, kawasan industri, pasokan listrik, dan logistik dapat mempermudah kegiatan usaha dan '
+                  'menarik modal.'),
+                 ('Biaya usaha dan tenaga kerja',
+                  'Biaya bahan baku, tenaga kerja terampil, serta upah memengaruhi prospek biaya dan produktivitas.'),
+                 ('Perizinan dan kepastian usaha',
+                  'Proses izin, aturan tata ruang, kepastian kebijakan, dan akses pembiayaan dapat memengaruhi keputusan '
+                  'investor.'),
+                 ('Hubungan dengan ekonomi',
+                  'Modal produktif berpotensi menambah kapasitas produksi dan lapangan kerja, tetapi efeknya bergantung '
+                  'pada jenis proyek serta waktu realisasi.')],
+     'extra': 'Data tambahan: jumlah proyek, biaya modal, tingkat suku bunga, infrastruktur, dan tenaga kerja terserap. '
+              'Besarnya realisasi PMA/PMDN belum membuktikan seberapa besar pengaruhnya pada pertumbuhan PDRB.'},
+ 5: {'defs': [('Ekspor', 'Nilai barang yang dijual dari Jawa Timur ke luar negeri pada periode tertentu.'),
+              ('Impor', 'Nilai barang yang masuk ke Jawa Timur dari luar negeri.'),
+              ('Neraca perdagangan (USD)', 'Ekspor dikurangi impor. Positif disebut surplus, negatif disebut defisit.'),
+              ('Migas dan nonmigas',
+               'Migas mencakup minyak dan gas; nonmigas mencakup komoditas lainnya, seperti produk olahan dan hasil '
+               'pertanian.'),
+              ('Pertumbuhan MtM (%)', 'Persentase perubahan nilai ekspor atau impor dibanding bulan sebelumnya.'),
+              ('Rasio ekspor/impor (%)',
+               'Nilai ekspor dibagi impor × 100. Di atas 100% berarti ekspor melampaui impor; di bawah 100% berarti '
+               'sebaliknya.'),
+              ('Neraca kumulatif', 'Total surplus dan defisit yang dijumlahkan dari awal rentang bulan terpilih.'),
+              ('USD juta / miliar',
+               'Satuan nilai perdagangan, bukan jumlah ton barang; 1 miliar USD setara 1.000 juta USD.')],
+     'drivers': [('Permintaan global',
+                  'Meningkatnya permintaan negara tujuan ekspor dapat menambah penjualan ke luar negeri.'),
+                 ('Harga komoditas dan kurs',
+                  'Perubahan harga global dan nilai tukar memengaruhi nilai perdagangan, biaya impor, serta daya saing.'),
+                 ('Kebutuhan produksi domestik',
+                  'Kebutuhan bahan baku, mesin, serta energi dapat meningkatkan impor. Impor juga dapat menunjang produksi '
+                  'dalam negeri.'),
+                 ('Logistik dan kebijakan perdagangan',
+                  'Biaya pengiriman, kapasitas angkutan, tarif, dan aturan ekspor-impor dapat memengaruhi kelancaran '
+                  'perdagangan.')],
+     'extra': 'Data tambahan: volume ekspor/impor, harga satuan, negara tujuan, kurs, dan permintaan mitra dagang. Neraca '
+              'barang luar negeri pada dashboard tidak sama dengan ekspor neto barang dan jasa dalam PDRB.'},
+ 6: {'defs': [('Penduduk usia kerja & angkatan kerja',
+               'Penduduk usia kerja berumur 15 tahun ke atas. Angkatan kerja terdiri dari penduduk yang bekerja dan '
+               'pengangguran.'),
+              ('Penduduk bekerja',
+               'Orang yang melakukan kegiatan untuk memperoleh atau membantu pendapatan, termasuk yang memiliki pekerjaan '
+               'tetapi sementara tidak bekerja.'),
+              ('TPT (Tingkat Pengangguran Terbuka)',
+               'Persentase pengangguran terhadap angkatan kerja. TPT 4% berarti sekitar 4 dari 100 orang angkatan kerja '
+               'menganggur.'),
+              ('TPAK (Tingkat Partisipasi Angkatan Kerja)',
+               'Persentase angkatan kerja terhadap penduduk usia kerja. Mengukur seberapa aktif penduduk masuk pasar '
+               'kerja, bukan persentase yang sudah memiliki pekerjaan.'),
+              ('Pekerja formal / informal',
+               'Formal terutama buruh/karyawan/pegawai dan pengusaha dengan pekerja tetap dibayar. Informal antara lain '
+               'berusaha sendiri, pekerja bebas, dan pekerja keluarga tidak dibayar.'),
+              ('Jam kerja penuh / paruh waktu',
+               'Pekerja penuh bekerja minimal 35 jam per minggu (termasuk sementara tidak bekerja); paruh waktu kurang '
+               'dari 35 jam dan tidak mencari atau tidak bersedia menerima pekerjaan lain.'),
+              ('Setengah pengangguran',
+               'Bekerja kurang dari 35 jam per minggu tetapi masih mencari atau bersedia menerima pekerjaan tambahan.'),
+              ('Pangsa sektor & pendidikan',
+               'Persentase pekerja menurut kegiatan ekonomi atau pendidikan. TPT pendidikan adalah tingkat pengangguran di '
+               'angkatan kerja pada kategori pendidikan tersebut.'),
+              ('RSE (Relative Standard Error)',
+               'Ukuran ketidakpastian relatif estimasi survei. Tanda * berarti estimasinya harus dibaca lebih hati-hati.'),
+              ('Selisih gender / perubahan TPT (pp)',
+               'Selisih persentase antarkelompok atau antarperiode dalam poin persentase. Bukan persentase pertumbuhan '
+               'relatif.')],
+     'drivers': [('Kesempatan kerja',
+                  'Pertumbuhan aktivitas usaha dapat menambah permintaan tenaga kerja; TPT bisa turun jika pekerjaan '
+                  'bertambah lebih cepat daripada angkatan kerja.'),
+                 ('Pendidikan dan keterampilan',
+                  'Kecocokan antara keahlian pencari kerja dan kebutuhan perusahaan memengaruhi peluang memperoleh '
+                  'pekerjaan.'),
+                 ('Komposisi ekonomi daerah',
+                  'Daerah dengan industri, jasa, atau pertanian berbeda dapat memiliki jumlah dan karakter pekerjaan '
+                  'berbeda.'),
+                 ('Partisipasi penduduk',
+                  'Pendidikan, tugas perawatan keluarga, usia, dan akses menuju tempat kerja dapat memengaruhi keputusan '
+                  'masuk pasar kerja.')],
+     'extra': 'Data tambahan: lowongan, jumlah pencari kerja, jenis keterampilan, PHK, upah, dan struktur umur. TPAK '
+              'tinggi tidak otomatis berarti TPT rendah; hubungan antarindikator belum diuji secara kausal.'}}
+def explain_topic(topic):
+    guide=TOPIC_GUIDE[topic]
+    accent,dark,_,soft,_=THEMES[topic]
+    st.markdown(f'''<style>
+    .guide-panel {{background:#fff;border:1px solid #d7e3ec;border-top:3px solid {accent};border-radius:12px;padding:16px 18px;margin:3px 0 10px;color:#193243;}}
+    .guide-panel h3 {{font-size:17px!important;font-weight:700!important;color:{dark}!important;line-height:1.4;margin:0 0 12px!important;}}
+    .guide-panel dl {{margin:0;}}
+    .guide-panel dt {{font-size:13px;font-weight:700;color:#193243;line-height:1.45;margin:0 0 3px;}}
+    .guide-panel dd {{font-size:13px;line-height:1.5;color:#435664;margin:0 0 11px;}}
+    .guide-panel dd:last-child {{margin:0;}}
+    .guide-note {{background:{soft};border-radius:8px;padding:10px 12px;margin:12px 0 0;color:#253b4d;font-size:12px;line-height:1.5;}}
+    </style>''',unsafe_allow_html=True)
+    left,right=st.columns([1.15,1],gap='medium')
+    def render_panel(title,items,note=''):
+        terms=''.join(f'<dt>{esc(term)}</dt><dd>{esc(desc)}</dd>' for term,desc in items)
+        foot=f'<div class="guide-note">{esc(note)}</div>' if note else ''
+        st.markdown(f'<div class="guide-panel"><h3>{esc(title)}</h3><dl>{terms}</dl>{foot}</div>',unsafe_allow_html=True)
+    with left:
+        render_panel('Pengertian indikator',guide['defs'])
+    with right:
+        render_panel('Faktor yang dapat memengaruhi',guide['drivers'],guide['extra'])
 
 def context(text):
     global current_period
@@ -612,13 +912,6 @@ def signals(items):
     for col,(label,value,detail,period,i) in zip(st.columns(len(items)),items):
         with col:
             st.markdown(f'<div class="signal" style="--signal:{THEMES[i][0]}"><div class="signal-label">{esc(label)}</div><div class="signal-value">{esc(value)}</div><div class="signal-detail">{esc(detail)}</div><div class="signal-period">{esc(period)}</div></div>',unsafe_allow_html=True)
-def explore(df,title,key,columns=None):
-    # The downloaded CSV follows exactly the visible filter, not the entire raw dataset.
-    with st.expander('Tabel data · '+title,expanded=False):
-        show=df[list(columns)].copy() if columns else df.copy()
-        st.dataframe(show,use_container_width=True,hide_index=True)
-        st.download_button('Unduh CSV',show.to_csv(index=False).encode('utf-8-sig'),file_name=f'jatim_2026_{key}.csv',mime='text/csv',key='dl_'+key)
-
 VISIBLE_TOPICS=tuple(range(1,7))
 if st.session_state.get('page') not in [NAMES[i] for i in VISIBLE_TOPICS]:st.session_state['page']=NAMES[1]
 page=st.session_state['page'];current_insight='';chart_no=0;current_period=''
@@ -675,6 +968,8 @@ if page==NAMES[0]:
                     st.button('Jelajahi topik →',key=f'explore_{i}',on_click=go,args=(NAMES[i],),use_container_width=True)
 elif page==NAMES[1]:
     header('Pertumbuhan dan struktur ekonomi','Triwulan I–III','01 / PDRB')
+    explain_topic(1)
+    st.caption('Q1 tidak dihitung Q-to-Q karena 2025 tidak digunakan. ADHB untuk struktur, ADHK untuk pertumbuhan.')
     p=data(1,'pdrb_ringkasan_2026.csv').sort_values('triwulan');q=qfilter(p,'pdrb_q');a=p[p.triwulan.eq(q)].iloc[0]
     kpis([('PDRB ADHB','Rp '+fmt(a.adhb_triliun)+' T','Harga berlaku','pdrb_usaha'),('PDRB ADHK','Rp '+fmt(a.adhk_triliun)+' T','Harga konstan','pdrb_usaha'),('Pertumbuhan Q-to-Q',fmt(a.pertumbuhan_qtq_persen)+'%' if pd.notna(a.pertumbuhan_qtq_persen) else '—','Periode terpilih','pdrb_usaha')])
     s=data(1,'pdrb_lapangan_usaha_2026.csv');s=s[s.triwulan.eq(q)].sort_values('kontribusi_adhb_persen');e=data(1,'pdrb_pengeluaran_2026.csv');e=e[e.triwulan.eq(q)].sort_values('kontribusi_adhb_persen')
@@ -684,7 +979,23 @@ elif page==NAMES[1]:
     if q>1:
         driver=s.loc[s.sumber_pertumbuhan_pp.idxmax()];prev=p[p.triwulan.eq(q-1)].iloc[0]
         signals([('Perubahan PDRB riil','Rp '+fmt(a.adhk_triliun-prev.adhk_triliun)+' T','Selisih terhadap triwulan sebelumnya',f'Q{q} dibanding Q{q-1}',1),('Pangsa sektor terbesar',fmt(top.kontribusi_adhb_persen)+'%',top.kategori,f'Q{q} · ADHB',1),('Pendorong pertumbuhan',signed(driver.sumber_pertumbuhan_pp,' pp'),driver.kategori,f'Q{q} · ADHK',1)])
-    insight(f'{top.kategori} menyumbang {fmt(top.kontribusi_adhb_persen)}% PDRB nominal pada triwulan terpilih.')
+    base_summary=f'{top.kategori} menyumbang {fmt(top.kontribusi_adhb_persen)}% PDRB nominal pada triwulan terpilih.'
+    if q>1:
+        rate=float(a.pertumbuhan_qtq_persen)
+        direction='meningkat' if rate>0 else 'menurun' if rate<0 else 'tetap'
+        growth_note=f'PDRB riil {direction} {fmt(abs(rate))}% dari triwulan sebelumnya.'
+        if q==3:
+            prev_rate=float(p.loc[p.triwulan.eq(q-1),'pertumbuhan_qtq_persen'].iloc[0])
+            speed='melambat' if rate<prev_rate else 'lebih cepat' if rate>prev_rate else 'tetap'
+            growth_note+=f' Laju pertumbuhan {speed} dibanding Triwulan II ({fmt(prev_rate)}%).'
+        contrib=s.dropna(subset=['sumber_pertumbuhan_pp'])
+        if not contrib.empty:
+            high=contrib.loc[contrib.sumber_pertumbuhan_pp.idxmax()]
+            low=contrib.loc[contrib.sumber_pertumbuhan_pp.idxmin()]
+            growth_note+=f' Sumbangan pertumbuhan sektor terbesar: {high.kategori} ({signed(high.sumber_pertumbuhan_pp," pp")}); terendah: {low.kategori} ({signed(low.sumber_pertumbuhan_pp," pp")}).'
+        insight(growth_note+' '+base_summary)
+    else:
+        insight(base_summary+' Pertumbuhan Q-to-Q Triwulan I tidak ditampilkan karena data triwulan sebelumnya tidak digunakan.')
     section('Kinerja output','Nominal dan riil dibedakan agar pertumbuhan tidak tercampur perubahan harga.')
     pair(spec(line(p,'periode',['adhb_triliun','adhk_triliun'],'PDRB nominal dan riil • triliun Rp',{'variable':'Jenis PDRB'}).for_each_trace(lambda t:t.update(name={'adhb_triliun':'ADHB','adhk_triliun':'ADHK'}.get(t.name,t.name))),TOPIC_SOURCES[1]),spec(bar(p.dropna(subset=['pertumbuhan_qtq_persen']),'periode','pertumbuhan_qtq_persen','Pertumbuhan riil antartriwulan • %'),['pdrb_usaha']))
     section('Struktur pembentuk ekonomi','Pangsa sektoral dan komponen pengeluaran pada triwulan fokus.')
@@ -709,11 +1020,10 @@ elif page==NAMES[1]:
         context('Triwulan I–III')
         chart(line(chosen,'periode',['ADHB','ADHK'],f'Perkembangan PDRB komponen {category} Jawa Timur • triliun Rp'),'pdrb_usaha' if scope_type=='Lapangan usaha' else 'pdrb_pengeluaran',reading='Nilai bertanda mengikuti pendekatan PDRB. Impor adalah komponen pengurang.')
         context(f'Triwulan {q}')
-    explore(s.sort_values('kontribusi_adhb_persen',ascending=False),'17 sektor','pdrb_sektor',['kategori','adhb_miliar','adhk_miliar','kontribusi_adhb_persen','pertumbuhan_qtq_persen','sumber_pertumbuhan_pp'])
-    explore(e.sort_values('kontribusi_adhb_persen',ascending=False),'Pengeluaran','pdrb_pengeluaran',['kategori','adhb_bertanda_miliar','kontribusi_adhb_persen','sumber_pertumbuhan_pp'])
-    st.caption('Q1 tidak dihitung Q-to-Q karena 2025 tidak digunakan. ADHB untuk struktur, ADHK untuk pertumbuhan.')
 elif page==NAMES[2]:
     header('Dinamika produksi padi dan jagung','Januari–Oktober','02 / PANGAN')
+    explain_topic(2)
+    st.caption('Angka produksi belum final. Tidak ada rincian kabupaten/kota.')
     d=data(2,'produksi_jatim_bulanan_2026.csv');kom=st.selectbox('Komoditas',sorted(d.komoditas.unique()),index=1);d=d[d.komoditas.eq(kom)].sort_values('bulan_no');key='padi' if kom.lower()=='padi' else 'jagung'
     months=st.slider('Rentang bulan produksi',1,10,(1,10),format='%d',key='crop_months');d=d[d.bulan_no.between(*months)].copy();period_label=MONTHS[months[0]-1]+'–'+MONTHS[months[1]-1] if months[0]!=months[1] else MONTHS[months[0]-1];context(period_label+' · '+kom)
     topn=st.selectbox('Jumlah provinsi dalam grafik peringkat',[5,10,38],index=1,key='crop_topn')
@@ -744,11 +1054,10 @@ elif page==NAMES[2]:
     z=label_month(d).assign(kumulatif_ton=d.produksi_ton.cumsum().values)
     if z.mtm_persen.notna().any():pair(spec(bar(z.dropna(subset=['mtm_persen']),'bulan','mtm_persen','Perubahan produksi terhadap bulan sebelumnya • %'),[key]),spec(line(z,'bulan','kumulatif_ton','Produksi kumulatif • ton'),[key]))
     else:chart(line(z,'bulan','kumulatif_ton','Produksi kumulatif • ton'),key)
-    explore(d,'Produksi bulanan Jawa Timur','pangan_bulan',['bulan','produksi_ton','nasional_ton','kontribusi_persen','mtm_persen'])
-    explore(all_rank,'Seluruh provinsi dalam peringkat','pangan_rank',['peringkat','provinsi','produksi_ton'])
-    st.caption('Angka produksi belum final. Tidak ada rincian kabupaten/kota.')
 elif page==NAMES[3]:
     header('Inflasi dan harga pangan','Januari–Oktober · MtM Februari–Oktober','03 / STABILITAS HARGA')
+    explain_topic(3)
+    st.caption('Inflasi MtM ditampilkan untuk Februari–Oktober karena Januari menggunakan Desember 2025 sebagai dasar perbandingan.')
     d=data(3,'ihk_kelompok_2026.csv');h=data(3,'harga_pangan_2026.csv');all_h=h.copy();h=h[h.level.eq('kelompok')].sort_values('bulan_no');m=data(3,'inflasi_mtm_2026.csv');opts=sorted(d.kelompok.unique());fc=st.columns(2)
     with fc[0]:group=st.selectbox('Kelompok pengeluaran IHK',opts,index=next((i for i,v in enumerate(opts) if v.strip().lower()=='umum'),0))
     with fc[1]:choice=st.selectbox('Komoditas pangan',sorted(h.komoditas.unique()),index=next((i for i,v in enumerate(sorted(h.komoditas.unique())) if v.lower()=='beras'),0))
@@ -770,21 +1079,19 @@ elif page==NAMES[3]:
     heat=(heat.div(heat.iloc[:,0],axis=0)-1)*100
     f=go.Figure(go.Heatmap(z=heat.values,x=[MONTHS[i-1][:3] for i in heat.columns],y=heat.index.tolist(),colorscale=[[0,'#244A91'],[.5,'#F3F8FB'],[1,'#00847C']],zmid=0,colorbar=dict(title='%'),hovertemplate='%{y}<br>%{x}: %{z:.2f}%<extra></extra>'));f.update_layout(title='Perubahan IHK tiap kelompok terhadap Januari menurut bulan • %',margin=dict(l=190))
     chart(f,*ihk_keys,height=510,reading='Setiap sel membandingkan indeks kelompok dengan Januari 2026. Warna menunjukkan arah dan besarnya perubahan, bukan andil inflasi.')
-    explore(a,'Harga komoditas/subkomoditas terpilih','harga_pilihan',['bulan','komoditas','harga_rp'])
-    explore(delta.sort_values('perubahan',ascending=False),'Perubahan harga 10 komoditas','harga_delta',['komoditas','first','last','perubahan'])
-    explore(g.sort_values('perubahan',ascending=False),'Perubahan IHK kelompok','ihk_delta',['kelompok','first','last','perubahan'])
-    st.caption('Inflasi MtM ditampilkan untuk Februari–Oktober karena Januari menggunakan Desember 2025 sebagai dasar perbandingan.')
 elif page==NAMES[4]:
     header('Realisasi dan struktur investasi','Triwulan I–III','04 / INVESTASI')
-    d=data(4,'investasi_detail_2026.csv');q=st.multiselect('Triwulan',sorted(d.triwulan.unique()),default=sorted(d.triwulan.unique()))
+    explain_topic(4)
+    st.caption('Agregat investasi Jawa Timur pada triwulan terpilih belum diverifikasi terhadap total resmi.')
+    d=data(4,'investasi_detail_2026.csv');q=st.multiselect('Triwulan (periode tiga bulan)',sorted(d.triwulan.unique()),default=sorted(d.triwulan.unique()),format_func=lambda v:{1:'I · Jan–Mar',2:'II · Apr–Jun',3:'III · Jul–Sep'}.get(v,str(v)),help='Pilih satu atau beberapa triwulan. Nilai investasi dijumlahkan pada periode yang dipilih.')
     d=d[d.triwulan.isin(q)].copy()
     if d.empty:st.warning('Pilih minimal satu triwulan.');st.stop()
     filters=st.columns(2)
-    with filters[0]: wilayah=st.selectbox('Kabupaten/kota',['Seluruh Jawa Timur']+sorted(d.kabupaten_kota.unique().tolist()),key='inv_wilayah')
-    with filters[1]: modal=st.selectbox('Sumber modal',['Semua']+sorted(d.status_penanaman_modal.unique().tolist()),key='inv_modal')
+    with filters[0]: wilayah=st.selectbox('Kabupaten/kota',['Seluruh Jawa Timur']+sorted(d.kabupaten_kota.unique().tolist()),key='inv_wilayah',help='Pilih wilayah tempat investasi dilaporkan terealisasi.')
+    with filters[1]: modal=st.selectbox('Sumber modal (PMA/PMDN)',['Semua']+sorted(d.status_penanaman_modal.unique().tolist()),key='inv_modal',help='PMA: penanaman modal asing; PMDN: penanaman modal dalam negeri.')
     if wilayah!='Seluruh Jawa Timur':d=d[d.kabupaten_kota.eq(wilayah)].copy()
     if modal!='Semua':d=d[d.status_penanaman_modal.eq(modal)].copy()
-    sector=st.selectbox('Sektor tujuan investasi',['Semua sektor']+sorted(d.nama_sektor.dropna().unique().tolist()),key='inv_sector')
+    sector=st.selectbox('Sektor tujuan investasi',['Semua sektor']+sorted(d.nama_sektor.dropna().unique().tolist()),key='inv_sector',help='Bidang kegiatan ekonomi yang menerima investasi.')
     if sector!='Semua sektor':d=d[d.nama_sektor.eq(sector)].copy()
     if d.empty:st.warning('Tidak ada data untuk kombinasi filter ini.');st.stop()
     context('Triwulan '+', '.join(map(str,q))+' · '+wilayah+' · '+modal+' · '+sector)
@@ -803,13 +1110,10 @@ elif page==NAMES[4]:
     detail=d.groupby(['kabupaten_kota','status_penanaman_modal'],as_index=False).nilai_triliun.sum().sort_values('nilai_triliun',ascending=False)
     chart(px.bar(detail,x='nilai_triliun',y='kabupaten_kota',color='status_penanaman_modal',orientation='h',barmode='stack',title='Komposisi investasi PMA dan PMDN menurut kabupaten/kota • triliun Rp',category_orders={'kabupaten_kota':rank.index.tolist()} ).update_yaxes(categoryorder='array',categoryarray=rank.index.tolist(),autorange='reversed'),*keys,height=420)
     tree=d.groupby(['nama_sektor','status_penanaman_modal'],as_index=False).nilai_triliun.sum();tree=tree[tree.nilai_triliun.gt(0)]
-    if not tree.empty:chart(px.treemap(tree,path=['nama_sektor','status_penanaman_modal'],values='nilai_triliun',title='Konsentrasi investasi menurut sektor dan jenis modal • triliun Rp'),*keys,height=500,reading='Luas kotak menunjukkan agregat investasi positif berdasarkan sektor dan jenis modal. Gunakan tabel untuk rincian nominal seluruh kategori.')
-    st.caption('Peta geografis belum ditampilkan karena batas administrasi GeoJSON yang tervalidasi tidak tersedia; ranking dan tabel tetap mencakup wilayah dalam pilihan.')
-    explore(detail,'Investasi menurut daerah dan modal','inv_wilayah_modal')
-    explore(d.groupby('nama_sektor',as_index=False).nilai_triliun.sum().sort_values('nilai_triliun',ascending=False),'Seluruh sektor','inv_sektor')
-    st.caption('Agregat investasi Jawa Timur pada triwulan terpilih belum diverifikasi terhadap total resmi.')
+    if not tree.empty:chart(px.treemap(tree,path=['nama_sektor','status_penanaman_modal'],values='nilai_triliun',title='Konsentrasi investasi menurut sektor dan jenis modal • triliun Rp'),*keys,height=500,reading='Luas kotak menunjukkan agregat investasi positif berdasarkan sektor dan jenis modal.')
 elif page==NAMES[5]:
     header('Kinerja perdagangan luar negeri','Januari–Oktober','05 / PERDAGANGAN')
+    explain_topic(5)
     d=data(5,'perdagangan_ringkasan_2026.csv').sort_values('bulan_no');q=st.slider('Rentang bulan',1,10,(1,10));d=d[d.bulan_no.between(*q)].copy();keys=TOPIC_SOURCES[5]
     group=st.selectbox('Cakupan perdagangan',['Total','Migas','Non Migas'],key='trade_group');context(MONTHS[q[0]-1]+'–'+MONTHS[q[1]-1]+' · '+group)
     if group!='Total':
@@ -832,9 +1136,10 @@ elif page==NAMES[5]:
     z=a.assign(kumulatif=a.neraca_juta_usd.cumsum(),rasio=a.Ekspor/a.Impor.replace(0,float("nan"))*100)
     f=line(z,'bulan','rasio','Rasio ekspor terhadap impor • %');f.add_hline(y=100,line_dash='dash',line_color='#526578',annotation_text='100%')
     pair(spec(line(z,'bulan','kumulatif','Neraca kumulatif dalam rentang pilihan • juta USD'),keys),spec(f,keys))
-    explore(d,'Perdagangan bulanan','trade_bulan',['bulan','Ekspor','Impor','neraca_juta_usd','ekspor_mtm_persen','impor_mtm_persen'])
 elif page==NAMES[6]:
     header('Dinamika dan struktur ketenagakerjaan','Februari, Mei, Agustus','06 / TENAGA KERJA')
+    explain_topic(6)
+    st.caption('Kabupaten/kota hanya tersedia untuk Agustus. Tanda * menunjukkan estimasi dengan RSE tinggi; interpretasikan dengan hati-hati. Kategori Diploma dan Universitas digabung pada Februari dan Mei, tetapi dipisah pada Agustus.')
     d=data(6,'ketenagakerjaan_ringkasan_2026.csv').sort_values('bulan_no');keys=TOPIC_SOURCES[6];q=st.selectbox('Periode indikator',d.bulan.tolist(),index=len(d)-1);a=d[d.bulan.eq(q)].iloc[0];key=keys[d.bulan.tolist().index(q)]
     context(q)
     kpis([('Angkatan kerja',fmt(a.angkatan_kerja_juta)+' juta orang',q,key),('TPT',fmt(a.tpt)+'%',q,key),('TPAK',fmt(a.tpak)+'%',q,key),('Penduduk bekerja',fmt(a.bekerja_juta)+' juta',q,key),('Pekerja formal',fmt(a.formal)+'%',q,key)])
@@ -862,9 +1167,6 @@ elif page==NAMES[6]:
     selected=st.selectbox('Detail kabupaten/kota',['Semua wilayah']+sorted(k.kabupaten_kota.unique().tolist()),key='labor_region')
     if selected!='Semua wilayah':
         row=k[k.kabupaten_kota.eq(selected)].iloc[0];kpis([('TPT '+selected,fmt(row.tpt)+'%','Agustus · '+('RSE tinggi' if row.tpt_rse_tinggi else 'Tanpa flag RSE tinggi'),'kerja_ags'),('TPAK '+selected,fmt(row.tpak)+'%','Agustus','kerja_ags')])
-    st.caption('Peta geografis tidak ditampilkan karena batas administrasi tervalidasi belum tersedia. Tabel dan grafik wilayah menggunakan seluruh 38 kabupaten/kota; pilihan detail di atas tidak mengubah peringkat provinsi.')
-    explore(k.sort_values(measure,ascending=False),'38 kabupaten/kota','labor_wilayah',['kabupaten_kota','tpt','tpak','tpt_rse_tinggi'])
-    st.caption('Kabupaten/kota hanya tersedia untuk Agustus. Tanda * menunjukkan estimasi dengan RSE tinggi; interpretasikan dengan hati-hati. Kategori Diploma dan Universitas digabung pada Februari dan Mei, tetapi dipisah pada Agustus.')
 elif page==NAMES[7]:
     header('Sintesis ekonomi Jawa Timur','Lintas topik · 2026','Σ / SINTESIS')
     p=data(1,'pdrb_ringkasan_2026.csv').sort_values('triwulan'); a=p.iloc[-1]
@@ -908,12 +1210,3 @@ elif page==NAMES[7]:
     with st.container(border=True):
         st.markdown(f'Neraca Januari–Oktober mencapai **US$ {fmt(trade.neraca_juta_usd.sum())} juta**. Pada Oktober, neraca tercatat US$ {fmt(trade.iloc[-1].neraca_juta_usd)} juta. Perubahan neraca bulanan tidak selalu mengubah posisi kumulatif.')
         st.caption('Perdagangan luar negeri berbeda dengan ekspor neto dalam pendekatan pengeluaran PDRB.')
-if NAMES.index(page)<VISIBLE_TOPICS[-1]:
-    idx=NAMES.index(page)
-    section('Kesimpulan dan langkah berikutnya' if idx else 'Mulai perjalanan data')
-    with st.container(border=True):
-        # Findings already shown at the start and beside each visualization.
-        st.markdown(TRANSITIONS[idx]);st.button('Lanjut → '+NAV_LABELS[idx+1],key='next_page',type='primary',on_click=go,args=(NAMES[idx+1],))
-else:
-    st.button('Kembali ke Topik 1',on_click=go,args=(NAMES[1],),key='back_topik_1')
-st.markdown('<div class="footer">POTRET PEREKONOMIAN JATIM DILIHAT DARI 6 ASPEK · 2026 · Project Magang Sains Data · Snapshot, bukan live data</div>',unsafe_allow_html=True)
