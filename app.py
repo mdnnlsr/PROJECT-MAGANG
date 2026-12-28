@@ -1226,90 +1226,27 @@ elif page==NAMES[6]:
 
 elif page==NAMES[7]:
     header('Kesimpulan Akhir Perekonomian Jawa Timur','Hingga Oktober')
+    def cite(*refs):
+        return ' ('+' · '.join(direct_ref(ref) for ref in refs)+')'
     lead = (
         '<div class="conclusion-lead"><h2>Kondisi Umum Perekonomian Jawa Timur</h2>'
-        '<p>Hingga triwulan III 2026, ekonomi Jawa Timur masih tumbuh, tetapi lebih lambat daripada triwulan sebelumnya. '
-        'Pertanian dan investasi fisik tetap menopang pertumbuhan, meskipun sumbangan pertanian dan konsumsi rumah tangga berkurang. '
-        'Di sektor pertanian, Jawa Timur unggul dalam produksi pangan nasional, tetapi produksi padi menurun setelah panen raya. Berkurangnya pasokan pangan turut mendorong kenaikan harga beras dan berkurangnya kegiatan pertanian menekan kebutuhan pekerja. Harga konsumen yang meningkat juga dapat membatasi kemampuan belanja masyarakat apabila pendapatan tidak ikut naik.</p>'
-        '<p>Selain produksi dan konsumsi, perkembangan ekonomi juga berkaitan dengan kegiatan investasi serta perdagangan. Realisasi penanaman modal pada triwulan III menurun terutama karena berkurangnya modal dalam negeri. '
-        'Sementara itu, defisit perdagangan luar negeri menyempit karena impor migas berkurang dan ekspor nonmigas meningkat, meskipun neraca Januari–Oktober masih defisit. '
-        'Perbaikan neraca perdagangan tersebut belum diikuti oleh perbaikan seluruh indikator ketenagakerjaan. Pengangguran pada Agustus justru lebih tinggi dibandingkan Mei. '
-        'Dengan demikian, ekonomi Jawa Timur tetap ditopang oleh kegiatan produksi dan investasi fisik, tetapi penurunan produksi padi, kenaikan harga, berkurangnya realisasi penanaman modal, defisit perdagangan yang masih tersisa, serta penyerapan tenaga kerja yang melemah perlu diperhatikan bersama.</p>'
-        '<p>Kesimpulan ini berdasarkan PDRB dan investasi hingga September, produksi pangan, inflasi serta perdagangan hingga Oktober, dan ketenagakerjaan hingga Agustus 2026.</p>'
-        '<p>'+direct_ref(BI_REGIONAL)+' · '+direct_ref(IHK_OCT)+'</p></div>'
+        '<p>Hingga triwulan III 2026, ekonomi Jawa Timur masih tumbuh, tetapi lajunya melambat dari 2,85% pada triwulan II menjadi 1,80% pada triwulan III. '
+        'Perlambatan ini terlihat dari berkurangnya sumbangan pertanian dan konsumsi rumah tangga terhadap pertumbuhan. Meskipun demikian, pertanian dan investasi fisik masih menopang pertumbuhan dengan sumbangan masing-masing sebesar 0,60 dan 1,33 poin persentase.'
+        +cite(DATA_LINKS[1][0],DATA_LINKS[1][1])+'.</p>'
+        '<p>Peran pertanian terlihat dari posisi Jawa Timur sebagai produsen padi terbesar di Indonesia, dengan produksi 9,66 juta ton sepanjang Januari–Oktober. Namun, produksi padi pada triwulan III turun 20,77% dibandingkan triwulan II, sedangkan produksi jagung naik 38,64%.'
+        +cite(DATA_LINKS[2][0],DATA_LINKS[2][1])+'. '
+        'Bank Indonesia menjelaskan bahwa musim kemarau setelah panen raya mengurangi kegiatan tanam dan hasil padi, sehingga pasokan gabah yang berkurang turut mendorong kenaikan harga beras.'
+        +cite(BI_PANEN,BI_HARGA_BERAS)+'. '
+        'Kenaikan harga juga tercermin dari Indeks Harga Konsumen (IHK) yang meningkat dari 110,03 menjadi 112,61 poin indeks pada Januari–Oktober.'
+        +cite(IHK_JAN,('BRS IHK Oktober',ADDITIONAL_REFS[3][0][1]))+'. BPS mengaitkan kenaikan harga cabai dan tomat pada Oktober dengan keterbatasan hasil panen saat kekurangan air dan permintaan yang masih tinggi. Kenaikan harga dapat mengurangi kemampuan belanja masyarakat apabila pendapatan tidak ikut naik.'
+        +cite(IHK_OCT,BI_INFLASI)+'.</p>'
+        '<p>Selain konsumsi masyarakat, perkembangan ekonomi juga berkaitan dengan investasi dan perdagangan. Realisasi investasi menurun 5,64% dari Rp40,09 triliun pada triwulan II menjadi Rp37,83 triliun pada triwulan III, terutama karena modal dalam negeri (PMDN) berkurang.'
+        +cite(BKPM_Q2,BKPM_Q3)+'. Bank Indonesia juga mencatat perlambatan pertumbuhan investasi fisik nonbangunan secara tahunan, sejalan dengan pertumbuhan impor barang modal yang lebih rendah.'
+        +cite(BI_INVEST)+'. Sementara itu, perdagangan luar negeri menunjukkan perbaikan. Defisit berkurang dari sekitar US$1,84 miliar pada triwulan II menjadi US$0,55 miliar pada triwulan III, terutama karena penurunan impor migas dan peningkatan ekspor nonmigas. Meski demikian, total perdagangan Januari–Oktober masih defisit sekitar US$3,08 miliar.'
+        +cite(DATA_LINKS[5][0],DATA_LINKS[5][1])+'.</p>'
+        '<p>Jika dilihat dari ketenagakerjaan, jumlah penduduk bekerja turun dari 24,46 juta orang pada Mei menjadi 24,36 juta orang pada Agustus, dan tingkat pengangguran terbuka naik dari 3,42% menjadi 3,60%.'
+        +cite(DATA_LINKS[6][1],ADDITIONAL_REFS[6][0])+'. Bank Indonesia mengaitkan berkurangnya penyerapan tenaga kerja dengan menurunnya kegiatan pertanian setelah panen raya dan berakhirnya pekerjaan musiman.'
+        +cite(BI_PANEN)+'. Dengan demikian, pertumbuhan ekonomi Jawa Timur masih ditopang oleh pertanian dan investasi fisik, sementara perdagangan luar negeri menunjukkan perbaikan. Namun, penurunan produksi padi, kenaikan harga pangan, berkurangnya realisasi investasi, defisit perdagangan yang masih tersisa, dan melemahnya penyerapan tenaga kerja menunjukkan bahwa perkembangan positif tersebut belum merata pada seluruh aspek ekonomi.</p>'
+        '<p>Kesimpulan ini berdasarkan PDRB dan investasi hingga September, produksi pangan, inflasi serta perdagangan hingga Oktober, dan ketenagakerjaan hingga Agustus 2026.</p></div>'
     )
     st.markdown(lead,unsafe_allow_html=True)
-    section('Kesimpulan Berdasarkan Enam Aspek')
-    rows=[
-        (1,'Gambaran Ekonomi Jawa Timur (PDRB)',[
-            ('Hasil',
-             'Pertumbuhan ekonomi Jawa Timur melambat dari 2,85% pada triwulan II menjadi 1,80% pada triwulan III. Artinya, kegiatan ekonomi masih meningkat, hanya saja tidak secepat triwulan sebelumnya. Industri pengolahan merupakan sektor terbesar dengan bagian 31,22% dari PDRB harga berlaku triwulan III. '
-             'Meskipun demikian, pertanian, kehutanan dan perikanan menjadi penyumbang pertumbuhan terbesar pada triwulan III, yaitu 0,60 poin persentase, disusul konstruksi sebesar 0,50 poin persentase. Sebaliknya, sektor akomodasi dan makan minum mengurangi pertumbuhan sebesar 0,15 poin persentase.',
-             (DATA_LINKS[1][0],)),
-            ('Penyebab dan makna',
-             'Salah satu hal yang menjelaskan perlambatan tersebut adalah berkurangnya sumbangan pertanian dari 1,00 menjadi 0,60 poin persentase. BI mencatat bahwa produksi padi dan kegiatan tanam berkurang setelah panen raya dan saat kemarau. Selain itu, sumbangan konsumsi rumah tangga turun dari 1,53 menjadi minus 0,02 poin persentase. '
-             'Di sisi lain, investasi fisik (PMTB) masih menambah pertumbuhan sebesar 1,33 poin persentase. Pertanian dan investasi fisik tetap menopang ekonomi, tetapi dorongan dari konsumsi rumah tangga dan pertanian tidak sebesar triwulan II. Karena pertanian merupakan penyumbang pertumbuhan terbesar pada triwulan III, perkembangan produksi pangannya menjadi penting untuk memahami kondisi ekonomi Jawa Timur.',
-             (DATA_LINKS[1][1],BI_PANEN,BI_REGIONAL)),
-        ]),
-        (2,'Pertanian dan Pangan',[
-            ('Hasil',
-             'Pentingnya peran pertanian terlihat dari posisi Jawa Timur sebagai produsen utama pangan nasional. Pada Januari–Oktober 2026, Jawa Timur menempati peringkat pertama dari 38 provinsi dengan produksi padi 9,66 juta ton, setara dengan 18,43% produksi Indonesia. Jawa Timur juga menempati peringkat pertama produksi jagung dengan 3,89 juta ton atau 26,92% produksi nasional. '
-             'Meskipun unggul secara nasional, produksi padi Jawa Timur mengalami perubahan sepanjang tahun. Produksi tertinggi terjadi pada Maret sebesar 2,23 juta ton, sedangkan terendah pada Januari sebesar 474,75 ribu ton. Dari triwulan II ke triwulan III, produksi padi berkurang dari 3,08 juta ton menjadi 2,44 juta ton (turun 20,77%). Sebaliknya, produksi jagung meningkat dari 0,91 menjadi 1,27 juta ton (naik 38,64%).',
-             (DATA_LINKS[2][0],DATA_LINKS[2][1])),
-            ('Penyebab dan makna',
-             'Menurut BI, musim kemarau setelah panen raya Maret–April mengurangi kegiatan tanam dan hasil produksi padi. Berkurangnya pasokan gabah juga berkaitan dengan kenaikan harga beras. Kenaikan produksi jagung merupakan perkembangan positif bagi komoditas pangan lainnya, tetapi kebutuhan beras tetap perlu diperhatikan. '
-             'Dengan demikian, pertanian tetap menjadi kekuatan Jawa Timur. Namun, perubahan musim panen tidak hanya berpengaruh pada hasil produksi, tetapi juga berkaitan dengan kebutuhan pekerja dan ketersediaan pangan. Keterbatasan pasokan pangan inilah yang turut memengaruhi perkembangan harga di masyarakat.',
-             (BI_PANEN,BI_HARGA_BERAS,PADI_NEWS)),
-        ]),
-        (3,'Inflasi dan Harga Pangan',[
-            ('Hasil',
-             'Perubahan pasokan pangan turut memengaruhi harga yang dibayar masyarakat. Indeks Harga Konsumen (IHK) Jawa Timur naik dari 110,03 poin indeks pada Januari menjadi 112,61 poin indeks pada Oktober (naik 2,34% sejak Januari, tahun dasar 2022=100). Inflasi bulanan tertinggi terjadi pada Februari sebesar 0,95%, sedangkan penurunan harga secara umum atau deflasi terbesar terjadi pada Juli sebesar 0,26%. '
-             'Sejak Januari, indeks harga kelompok transportasi serta kelompok makanan, minuman dan tembakau meningkat masing-masing sebesar 4,37% dan 3,92%. Salah satu contoh perubahan harga pangan adalah cabai merah yang naik dari Rp28.850 menjadi Rp38.200 per kg (32,41%) berdasarkan pengamatan awal Januari dan Oktober.',
-             (DATA_LINKS[3][0],DATA_LINKS[3][2],IHK_JUL,ADDITIONAL_REFS[3][0],DATA_LINKS[3][-1])),
-            ('Penyebab dan makna',
-             'BPS mengaitkan inflasi Februari dengan kenaikan harga cabai dan beras. Sebaliknya, bertambahnya pasokan bawang merah dan tomat dari hasil panen membantu menurunkan harga pada Juli. Pada Oktober, BPS menjelaskan bahwa kekurangan air mengurangi hasil panen cabai dan tomat ketika permintaan masyarakat masih tinggi. '
-             'Kenaikan harga ketika pasokan terbatas dapat mengurangi kemampuan belanja masyarakat apabila pendapatan tidak ikut meningkat. Hal ini berhubungan dengan konsumsi rumah tangga sebagai salah satu komponen PDRB, meskipun tidak berarti seluruh penurunan sumbangan konsumsi disebabkan oleh inflasi. Selain kemampuan belanja masyarakat, kegiatan ekonomi juga bergantung pada investasi untuk mendukung kapasitas produksi.',
-             (IHK_FEB,IHK_JUL_NEWS,IHK_OCT,BI_INFLASI)),
-        ]),
-        (4,'Realisasi Investasi',[
-            ('Hasil',
-             'Selain konsumsi rumah tangga, investasi berperan dalam mendukung kegiatan usaha dan penambahan kapasitas produksi. Jawa Timur menempati peringkat keempat nasional dengan realisasi investasi Rp110,53 triliun selama Januari–September 2026. Modal dalam negeri (PMDN) mencapai Rp74,27 triliun atau 67,19% dari total, sedangkan modal asing (PMA) mencapai Rp36,26 triliun. '
-             'Realisasi investasi mencapai nilai tertinggi pada triwulan II sebesar Rp40,09 triliun, kemudian menurun 5,64% menjadi Rp37,83 triliun pada triwulan III. Dari sisi wilayah, Kota Surabaya menerima investasi terbesar yaitu Rp28,48 triliun.',
-             (BKPM_RELEASE,BKPM_Q1,BKPM_Q2,BKPM_Q3)),
-            ('Penyebab dan makna',
-             'Penurunan realisasi investasi pada triwulan III terutama berasal dari PMDN yang berkurang Rp2,32 triliun, meskipun PMA meningkat Rp0,06 triliun. Penurunan terbesar terjadi pada sektor perdagangan dan reparasi, yaitu dari Rp3,26 menjadi Rp0,97 triliun. '
-             'Dari sisi investasi fisik dalam PDRB, BI menjelaskan bahwa pertumbuhan dibandingkan tahun sebelumnya melambat sejalan dengan investasi nonbangunan dan pertumbuhan impor barang modal yang lebih rendah. Meski demikian, pembangunan infrastruktur tetap mendukung investasi fisik. '
-             'Realisasi penanaman modal dan investasi fisik dalam PDRB merupakan ukuran yang berbeda, tetapi keduanya memberikan gambaran perkembangan kegiatan investasi. Kaitan antara investasi fisik dan impor barang modal juga menunjukkan pentingnya perdagangan luar negeri dalam mendukung kebutuhan produksi Jawa Timur.',
-             (BKPM_Q2,BKPM_Q3,BI_INVEST)),
-        ]),
-        (5,'Ekspor dan Impor',[
-            ('Hasil',
-             'Perdagangan luar negeri berperan dalam memenuhi kebutuhan barang dari luar negeri sekaligus memperluas pasar bagi produk Jawa Timur. Selama Januari–Oktober 2026, total ekspor mencapai US$24.493,98 juta dan impor mencapai US$27.575,66 juta. Nilai impor yang lebih tinggi daripada ekspor menyebabkan neraca masih defisit US$3.081,68 juta (sekitar US$3,08 miliar). '
-             'Namun, defisit menyempit dari US$1.836,87 juta pada triwulan II menjadi US$546,59 juta pada triwulan III. Pada Oktober, ekspor bahkan mencapai US$3.231,28 juta, lebih tinggi daripada impor sebesar US$2.685,37 juta. Selisih tersebut menghasilkan surplus US$545,91 juta pada bulan Oktober.',
-             (DATA_LINKS[5][0],DATA_LINKS[5][1],TRADE_NEWS)),
-            ('Penyebab dan makna',
-             'Perbaikan neraca perdagangan pada triwulan III terutama didukung oleh berkurangnya nilai impor minyak dan gas (migas) sebesar US$824,19 juta serta meningkatnya ekspor nonmigas sebesar US$478,52 juta dibandingkan triwulan II. '
-             'Dalam perbandingan dengan tahun sebelumnya, BI mengaitkan perlambatan impor migas dengan ketersediaan pasokan dari luar negeri, penyesuaian persediaan kilang, dan efisiensi penggunaan energi industri. BPS melalui RRI juga menjelaskan bahwa peningkatan ekspor Oktober secara tahunan terutama didukung produk nonmigas. '
-             'Meskipun surplus Oktober belum menutup defisit sebelumnya, penyempitan defisit menjadi perkembangan positif pada perdagangan luar negeri. Neraca ini tidak sama dengan ekspor neto dalam PDRB yang juga mencakup perdagangan antarwilayah dan jasa. Untuk memahami apakah perkembangan kegiatan usaha turut diikuti peningkatan kesempatan kerja, kondisi perdagangan dan investasi perlu dilihat bersama indikator ketenagakerjaan.',
-             (BI_PERDAGANGAN,TRADE_NEWS)),
-        ]),
-        (6,'Ketenagakerjaan',[
-            ('Hasil',
-             'Di tengah pertumbuhan ekonomi dan perbaikan neraca perdagangan, perkembangan ketenagakerjaan menunjukkan kondisi yang berbeda. Jumlah penduduk bekerja turun dari 24,46 juta orang pada Mei menjadi 24,36 juta orang pada Agustus 2026. Pada periode yang sama, Tingkat Pengangguran Terbuka (TPT) meningkat dari 3,42% menjadi 3,60%, sedangkan tingkat partisipasi angkatan kerja turun dari 75,14% menjadi 74,88%. '
-             'Pertanian, kehutanan dan perikanan merupakan sektor yang menyerap pekerja terbanyak (31,67%), disusul perdagangan (17,45%) dan industri (14,89%). Persentase pekerja formal meningkat dari 35,56% pada Februari menjadi 39,27% pada Agustus, tetapi pekerja informal masih mendominasi dengan 60,73%. '
-             'TPT lulusan SMK mencapai 6,09%, tertinggi menurut kelompok pendidikan pada Agustus.',
-             (DATA_LINKS[6][0],DATA_LINKS[6][1],ADDITIONAL_REFS[6][0],ADDITIONAL_REFS[6][1])),
-            ('Penyebab dan makna',
-             'BI menjelaskan bahwa berkurangnya kegiatan pertanian saat kemarau dan berakhirnya pekerjaan musiman turut mengurangi penyerapan tenaga kerja. Ini menunjukkan keterkaitan antara perkembangan produksi padi dan kebutuhan pekerja pada sektor yang menjadi penyerap tenaga kerja terbesar. '
-             'Kenaikan persentase pekerja formal menjadi perkembangan positif, tetapi penurunan jumlah penduduk bekerja dan kenaikan TPT menunjukkan bahwa kondisi ketenagakerjaan Agustus belum sebaik Mei. Tingginya TPT lulusan SMK menunjukkan perlunya perhatian pada kesempatan kerja bagi kelompok tersebut. Jika keenam aspek dibaca bersama, ekonomi Jawa Timur masih tumbuh dengan dukungan pertanian dan investasi fisik serta neraca perdagangan yang membaik. Namun, pertumbuhan tersebut belum diikuti perbaikan yang merata dalam produksi pangan, keterjangkauan harga, realisasi investasi dan kesempatan kerja.',
-             (BI_PANEN,LABOR_NEWS)),
-        ]),
-    ]
-    for i,title,paragraphs in rows:
-        accent=THEMES[i][0]
-        parts=[]
-        for label,body,refs in paragraphs:
-            links=' · '.join(direct_ref(r) for r in refs)
-            caption='Sumber data:' if label=='Hasil' else 'Rujukan penjelasan:'
-            parts.append(f'<p><b>{esc(label)}.</b> {esc(body)}</p><div class="conclusion-refs"><b>{caption}</b> {links}</div>')
-        st.markdown(f'<div class="conclusion-row" style="--row-accent:{accent}"><div class="conclusion-title">{i:02d} · {esc(title)}</div>{"".join(parts)}</div>',unsafe_allow_html=True)
