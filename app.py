@@ -31,15 +31,15 @@ COLORS=['#00847C', '#2563EB', '#7C3AED', '#D62F50', '#168341', '#0369A1']
 px.defaults.color_discrete_sequence=COLORS
 # Topic-aware palettes: accent, dark banner, pale canvas, soft accent, chart series.
 THEMES = {
-    0: ('#00847C', '#006A70', '#F2FAF9', '#DDF6F2', ['#00847C', '#2563EB', '#7C3AED', '#D62F50', '#168341', '#0369A1']),
-    1: ('#2563EB', '#1747C7', '#F4F8FF', '#E4EEFF', ['#2563EB', '#00847C', '#7C3AED', '#D62F50', '#168341', '#0369A1']),
-    2: ('#168341', '#087331', '#F3FAF5', '#DCF5E5', ['#168341', '#2563EB', '#00847C', '#7C3AED', '#D62F50', '#0369A1']),
-    3: ('#00847C', '#006D77', '#F2FAFA', '#DDF6F2', ['#00847C', '#2563EB', '#0369A1', '#7C3AED', '#168341', '#D62F50']),
-    4: ('#7C3AED', '#6025CC', '#F8F5FF', '#EDE4FF', ['#7C3AED', '#00847C', '#2563EB', '#D62F50', '#168341', '#0369A1']),
-    5: ('#007DB8', '#0369A1', '#F2F9FF', '#DFF1FF', ['#007DB8', '#D62F50', '#00847C', '#7C3AED', '#168341', '#2563EB']),
-    6: ('#D62F50', '#B91C45', '#FFF5F7', '#FFE3EB', ['#D62F50', '#2563EB', '#00847C', '#7C3AED', '#168341', '#0369A1']),
-    7: ('#5145CD', '#3730A3', '#F5F5FF', '#E8E7FF', ['#5145CD', '#00847C', '#007DB8', '#D62F50', '#168341', '#7C3AED']),
-    8: ('#3269A8', '#244D86', '#F5F8FC', '#E4EEFB', ['#3269A8', '#00847C', '#D62F50', '#7C3AED', '#168341', '#007DB8']),
+    0: ('#167F91', '#0C6171', '#F4F7FB', '#E4F3F6', ['#167F91', '#3269C7', '#7856C0', '#B74468', '#198565', '#2176B4']),
+    1: ('#3269C7', '#214EA0', '#F4F7FB', '#E8F0FC', ['#3269C7', '#198565', '#7856C0', '#B74468', '#167F91', '#2176B4']),
+    2: ('#198565', '#116B51', '#F4F7FB', '#E5F4ED', ['#198565', '#3269C7', '#167F91', '#7856C0', '#B74468', '#2176B4']),
+    3: ('#167F91', '#0C6171', '#F4F7FB', '#E4F3F6', ['#167F91', '#3269C7', '#2176B4', '#7856C0', '#198565', '#B74468']),
+    4: ('#7856C0', '#593A9A', '#F4F7FB', '#EFE9FA', ['#7856C0', '#198565', '#3269C7', '#B74468', '#167F91', '#2176B4']),
+    5: ('#2176B4', '#15598D', '#F4F7FB', '#E6F1FC', ['#2176B4', '#B74468', '#198565', '#7856C0', '#167F91', '#3269C7']),
+    6: ('#B74468', '#8C3052', '#F4F7FB', '#FAEAF0', ['#B74468', '#3269C7', '#198565', '#7856C0', '#167F91', '#2176B4']),
+    7: ('#5145CD', '#3730A3', '#F4F7FB', '#ECEAFA', ['#5145CD', '#198565', '#2176B4', '#B74468', '#167F91', '#7856C0']),
+    8: ('#3269C7', '#214EA0', '#F4F7FB', '#E8F0FC', ['#3269C7', '#198565', '#B74468', '#7856C0', '#167F91', '#2176B4']),
 }
 SOURCE_TOPIC = {k:i for i, keys in TOPIC_SOURCES.items() for k in keys}
 
@@ -763,7 +763,8 @@ def go(name):st.session_state["page"]=name
 # Tampilan terfokus; tema, sumber, data, dan navigasi asli dipertahankan.
 import plotly.graph_objects as pg
 import textwrap
-MUTED='#94A8B8'; POS='#14845A'; NEG='#C34E64'; BLUE='#2563EB'; TEAL='#00847C'; INK='#193243'
+MUTED='#6B89AC'; POS='#198565'; NEG='#C34D60'; BLUE='#3269C7'; TEAL='#167F91'; INK='#193243'
+CHART_BG='#F8FAFC'; GRID='#DCE5EE'; BORDER='#D8E3ED'; INFLATION='#C34D60'; DEFLATION='#3269C7'
 Q_LABELS={1:'Triwulan I',2:'Triwulan II',3:'Triwulan III'}
 def header(title,period,tag=None):
     global chart_no
@@ -784,7 +785,7 @@ def note(msg):st.markdown(f'<div class="analytic-note">{esc(msg)}</div>',unsafe_
 def direct_ref(ref):
     name,url=ref
     return f'<a href="{esc(url)}" target="_blank" rel="noopener noreferrer">{esc(name)}</a>'
-def summary(topic,period,rows,checks):
+def summary(topic,period,rows):
     section('Ringkasan Hasil',period)
     with st.container(border=True):
         parts=[]
@@ -792,21 +793,18 @@ def summary(topic,period,rows,checks):
             link=(' <span style="font-size:13px">('+ '; '.join(direct_ref(x) for x in refs)+')</span>') if refs else ''
             parts.append(f'<p><strong>{esc(label)}.</strong> {esc(body)}{link}</p>')
         st.markdown('<div class="analysis-copy">'+''.join(parts)+'</div>',unsafe_allow_html=True)
-    with st.expander('Catatan validasi angka'):
-        msg,refs=checks
-        st.markdown('<div class="analysis-copy"><p>'+esc(msg)+' '+('; '.join(direct_ref(x) for x in refs))+'</p></div>',unsafe_allow_html=True)
-def panel(fig,title,scope,unit,reading,height=320,horizontal=False):
+def panel(fig,title,scope,unit,reading,height=320,horizontal=False,featured=False):
     global chart_no
     chart_no+=1
     accent,dark,_,soft,palette=THEMES[active_topic]
     with st.container(border=True):
-        st.markdown(f'<div class="panel-title">{esc(title)}</div><div class="question">{esc(scope)} · {esc(unit)}</div>',unsafe_allow_html=True)
-        fig.update_layout(template='plotly_white',title=None,height=height,margin=dict(l=12,r=27,t=58,b=42),paper_bgcolor=soft,plot_bgcolor=soft,font=dict(family='Segoe UI, Arial, sans-serif',size=13,color=INK),legend=dict(orientation='h',yanchor='bottom',y=1.015,xanchor='left',x=0,font=dict(color=INK,size=12),bgcolor=soft,title_text=''),showlegend=True,hoverlabel=dict(bgcolor='#153549',font_color='#FFFFFF'),separators=',.',hovermode='closest',bargap=.29)
+        st.markdown(f'<div class="panel-head{' panel-head-featured' if featured else ''}"><div class="panel-title">{esc(title)}</div><div class="question">{esc(scope)} · {esc(unit)}</div></div>',unsafe_allow_html=True)
+        fig.update_layout(template='plotly_white',title=None,height=height,margin=dict(l=12,r=27,t=58,b=42),paper_bgcolor='#FFFFFF',plot_bgcolor=CHART_BG,font=dict(family='Segoe UI, Arial, sans-serif',size=14,color=INK),legend=dict(orientation='h',yanchor='bottom',y=1.015,xanchor='left',x=0,font=dict(color=INK,size=13),bgcolor='#FFFFFF',title_text=''),showlegend=True,hoverlabel=dict(bgcolor='#153549',font_color='#FFFFFF'),separators=',.',hovermode='closest',bargap=.29)
         if any(t.type=='pie' for t in fig.data):
-            fig.update_layout(legend=dict(orientation='h',yanchor='top',y=-.04,x=0,font=dict(color=INK,size=12)),margin=dict(l=16,r=16,t=12,b=58))
+            fig.update_layout(legend=dict(orientation='h',yanchor='top',y=-.04,x=0,font=dict(color=INK,size=13)),margin=dict(l=16,r=16,t=12,b=58))
         else:
-            fig.update_xaxes(automargin=True,showgrid=horizontal,gridcolor='#CBD9E3',tickfont=dict(size=12,color=INK),zerolinecolor='#7B909F',tickangle=0)
-            fig.update_yaxes(automargin=True,showgrid=not horizontal,gridcolor='#CBD9E3',tickfont=dict(size=12,color=INK),zerolinecolor='#7B909F')
+            fig.update_xaxes(automargin=True,showgrid=horizontal,gridcolor=GRID,tickfont=dict(size=13,color=INK),zerolinecolor='#95A8BA',tickangle=0)
+            fig.update_yaxes(automargin=True,showgrid=not horizontal,gridcolor=GRID,tickfont=dict(size=13,color=INK),zerolinecolor='#95A8BA')
         if horizontal:
             labels=list(dict.fromkeys(str(y) for t in fig.data if t.type=='bar' and t.y is not None for y in t.y))
             if labels:
@@ -816,8 +814,8 @@ def panel(fig,title,scope,unit,reading,height=320,horizontal=False):
                 height=fig.layout.height
         for t in fig.data:
             if t.type in ('bar','scatter','pie'):t.update(showlegend=True)
-            if t.type=='bar':t.update(textangle=0,cliponaxis=False,textfont=dict(color=INK,size=12),marker_line_width=0)
-            if t.type=='scatter':t.update(cliponaxis=False,textfont=dict(color=INK,size=12))
+            if t.type=='bar':t.update(textangle=0,cliponaxis=False,textfont=dict(color=INK,size=13),marker_line_width=0)
+            if t.type=='scatter':t.update(cliponaxis=False,textfont=dict(color=INK,size=13))
         render_focus_chart(fig,height,f'Jatim_2026_{active_topic:02d}_{chart_no:02d}')
         st.markdown(f'<div class="chart-insight"><b>KETERANGAN GRAFIK</b>{esc(reading)}</div>',unsafe_allow_html=True)
 def twos(left,right):
@@ -855,9 +853,9 @@ def hcompare(frame,label,value,name,unit,accent,highlight=None,signed=False,n=2)
 def extremes(d,key,label,unit,n=2):
     high=d.loc[d[key].idxmax()];low=d.loc[d[key].idxmin()]
     return f'Tertinggi: {high[label]} ({fmt(high[key],n)} {unit}); terendah: {low[label]} ({fmt(low[key],n)} {unit}).'
-def signed_bars(d,x,y,plus,minus,unit,n=2):
+def signed_bars(d,x,y,plus,minus,unit,n=2,colors=(POS,NEG)):
     f=pg.Figure()
-    for label,part,c in [(plus,d[d[y].ge(0)],POS),(minus,d[d[y].lt(0)],NEG)]:
+    for label,part,c in [(plus,d[d[y].ge(0)],colors[0]),(minus,d[d[y].lt(0)],colors[1])]:
         if not part.empty:f.add_bar(x=part[x].tolist(),y=part[y].tolist(),name=label,marker_color=c,text=[fmt(v,n) for v in part[y]],textposition='outside',hovertemplate='%{x}<br>'+label+': %{y:,.2f} '+unit+'<extra></extra>')
     lo=min(0,float(d[y].min()));hi=max(0,float(d[y].max()));pad=max((hi-lo)*.20,.01)
     f.update_yaxes(range=[lo-pad,hi+pad],title=unit);f.update_xaxes(categoryorder='array',categoryarray=d[x].tolist());f.update_layout(barmode='overlay')
@@ -939,6 +937,22 @@ st.markdown("""<style>
 [data-testid="stMain"] [data-testid="stExpander"] [data-testid="stMarkdownContainer"] p {color:#193243!important;}
 [data-testid="stMain"] [data-testid="stExpander"] summary svg {color:#193243!important;fill:currentColor;}
 .analytic-note {color:#193243!important;}
+ 
+[data-testid="stAppViewContainer"],.stApp,[data-testid="stHeader"] {background:#F4F7FB!important;}
+[data-testid="stMain"] [data-testid="stVerticalBlockBorderWrapper"], 
+[data-testid="stMain"] [data-testid="stVerticalBlock"][style*="border"] {background:#FFFFFF!important;border:1px solid #D8E3ED!important;border-radius:14px!important;box-shadow:0 2px 8px #203A5308;}
+[data-testid="stMain"] [data-testid="stVerticalBlockBorderWrapper"] > div {border-color:#D8E3ED!important;}
+.panel-head{padding:1px 2px 5px;}
+.panel-head-featured{border-left:4px solid var(--topic-accent);padding:7px 12px;background:var(--topic-soft);border-radius:8px;}
+.panel-head-featured .panel-title{color:var(--topic-dark)!important;}
+.panel-title{font-size:18px!important;font-weight:700!important;letter-spacing:-.1px;}
+.question{color:#475569!important;font-size:13px!important;}
+.kpi{background:#FFFFFF!important;border:1px solid #D8E3ED!important;border-top:3px solid var(--topic-accent)!important;border-radius:12px!important;}
+.kpi-label{color:#475569!important;font-size:13px!important;font-weight:600!important;}
+.kpi-note{color:#475569!important;}
+.chart-insight{background:#F8FAFC!important;border-top:1px solid #E0E8F0!important;border-radius:0 0 8px 8px;padding:10px!important;}
+.insight{background:var(--topic-soft)!important;}
+
 </style>""",unsafe_allow_html=True)
 if page==NAMES[1]:
     header('Gambaran Ekonomi Jawa Timur Dilihat dari PDRB','Triwulan I–III')
@@ -971,7 +985,7 @@ if page==NAMES[1]:
         ('Kondisi','Ekonomi tetap tumbuh, tetapi laju antartriwulan melambat dari 2,85% menjadi 1,80%. Industri pengolahan menjadi sektor terbesar (31,22% PDRB).',()),
         ('Penyebab','Sumbangan pertanian terhadap pertumbuhan berkurang; konsumsi rumah tangga juga hampir tidak bertambah dari triwulan II. BI mencatat berkurangnya produksi padi pascapanen dan aktivitas tanam saat kemarau.',(BI_PANEN,)),
         ('Makna','Pertanian dan investasi fisik masih menopang pertumbuhan. Secara tahunan, BI mencatat pertumbuhan triwulan III 5,82%; angka ini berbeda dari pertumbuhan antartriwulan.',(BI_REGIONAL,)),
-    ],('PDRB ADHK Triwulan III Rp548,27 triliun dan laju 1,80% cocok dengan pemberitaan rilis BPS. Versi tabel Agustus berbeda pada ADHB Triwulan II (Rp930,00 triliun; data olahan Rp929,92 triliun). Angka asli dipertahankan; belum seluruh baris versi terbaru diverifikasi.',(ECON_NEWS,BPS_ECON_OLD,BI_REGIONAL)))
+    ])
 elif page==NAMES[2]:
     header('Pertanian dan Pangan Jawa Timur','Januari–Oktober')
     dataset_links(2);glossary(2)
@@ -983,19 +997,21 @@ elif page==NAMES[2]:
     all_rank['ranking']=all_rank.produksi_ton.rank(ascending=False,method='min').astype(int);all_rank['wilayah']=all_rank.provinsi.str.title();all_rank['juta_ton']=all_rank.produksi_ton/1e6
     rank=all_rank[all_rank.provinsi.str.upper().eq('JAWA TIMUR')].iloc[0];contribution=d.produksi_ton.sum()/d.nasional_ton.sum()*100
     peak=d.loc[d.produksi_ton.idxmax()];low=d.loc[d.produksi_ton.idxmin()]
-    kpis([('Produksi Jawa Timur',fmt(d.produksi_ton.sum()/1e6)+' jt ton',unit+' · Jan–Okt','padi'),('Bagian produksi Indonesia',fmt(contribution)+'%','Jan–Okt · '+kom,'padi'),('Peringkat nasional','#'+str(int(rank.ranking)),f'Dari {len(all_rank)} provinsi · Jan–Okt','padi')])
-    insight(f'Berdasarkan total dataset BPS yang diolah, Jawa Timur menempati peringkat {int(rank.ranking)} nasional untuk {kom.lower()} pada Januari–Oktober 2026.')
-    note('Angka produksi merupakan snapshot yang masih dapat diperbarui BPS. Tidak ada data kabupaten/kota dalam paket ini.')
-    section('Produksi Jawa Timur dan bukti posisi nasional')
+    section('Posisi Jawa Timur di Indonesia')
+    top=all_rank.head(5).copy()
+    if 'Jawa Timur' not in top.wilayah.tolist():top=pd.concat([top,all_rank[all_rank.wilayah.eq('Jawa Timur')]],ignore_index=True)
+    top['label_peringkat']=top.ranking.astype(str)+'. '+top.wilayah
+    f=hcompare(top,'label_peringkat','juta_ton','Produksi','juta ton',THEMES[2][0],highlight=f'{int(rank.ranking)}. Jawa Timur')
+    panel(f,f'Peringkat Produksi {kom} Nasional','Januari–Oktober 2026','juta ton · lima produsen terbesar',f'Jawa Timur menghasilkan {fmt(rank.produksi_ton,0)} ton {kom.lower()}, tertinggi dari {len(all_rank)} provinsi pada data yang digunakan.',350,True,featured=True)
+    kpis([('Peringkat nasional','#'+str(int(rank.ranking)),f'Dari {len(all_rank)} provinsi · Jan–Okt','padi'),('Produksi Jawa Timur',fmt(d.produksi_ton.sum()/1e6)+' jt ton',unit+' · Jan–Okt','padi'),('Bagian produksi Indonesia',fmt(contribution)+'%','Jan–Okt · '+kom,'padi')])
+    note('Peringkat dihitung dari 38 provinsi. Angka produksi merupakan data sementara BPS untuk periode yang ditampilkan.')
+    f=pg.Figure(pg.Pie(labels=['Jawa Timur','Provinsi lainnya'],values=[float(d.produksi_ton.sum()),float(d.nasional_ton.sum()-d.produksi_ton.sum())],hole=.62,sort=False,marker=dict(colors=[THEMES[2][0],'#C5D5E6'],line=dict(color='#FFFFFF',width=2)),textinfo='percent',textposition='inside',insidetextfont=dict(color=['#FFFFFF','#193243'],size=15),hovertemplate='%{label}<br>%{value:,.0f} ton (%{percent:.2%})<extra></extra>'))
+    f.update_layout(annotations=[dict(text=fmt(contribution)+'%',x=.5,y=.5,showarrow=False,font=dict(color=INK,size=24))])
+    panel(f,'Bagian Produksi Jawa Timur dari Indonesia','Januari–Oktober','% dari total produksi Indonesia',f'Jawa Timur: {fmt(contribution)}%; seluruh provinsi lainnya: {fmt(100-contribution)}%.',300)
+    section('Perkembangan produksi Jawa Timur')
     d['bulan_singkat']=d.bulan.str[:3];d['ribu_ton']=d.produksi_ton/1000
     f=vbars(d.bulan_singkat.tolist(),d.ribu_ton.tolist(),'Produksi',THEMES[2][0],'ribu ton',1,peak=True);f.update_yaxes(title='Ribu ton')
     panel(f,f'Produksi {kom} per Bulan','Januari–Oktober',f'ribu ton · {unit}',f'Tertinggi: {peak.bulan} ({fmt(peak.produksi_ton,0)} ton); terendah: {low.bulan} ({fmt(low.produksi_ton,0)} ton).',340)
-    top=all_rank.head(5).copy()
-    if 'Jawa Timur' not in top.wilayah.tolist():top=pd.concat([top,all_rank[all_rank.wilayah.eq('Jawa Timur')]],ignore_index=True)
-    panel(hcompare(top,'wilayah','juta_ton','Produksi','juta ton',THEMES[2][0],highlight='Jawa Timur'),f'Peringkat Produksi {kom} Nasional','Januari–Oktober','juta ton · lima produsen terbesar',f'Jawa Timur peringkat {int(rank.ranking)} dari {len(all_rank)} provinsi, {fmt(rank.produksi_ton,0)} ton dari {fmt(d.nasional_ton.sum(),0)} ton Indonesia. Peringkat dihitung dari seluruh provinsi, bukan hanya lima yang ditampilkan.',350,True)
-    f=pg.Figure(pg.Pie(labels=['Jawa Timur','Provinsi lainnya'],values=[float(d.produksi_ton.sum()),float(d.nasional_ton.sum()-d.produksi_ton.sum())],hole=.62,sort=False,marker=dict(colors=[THEMES[2][0],MUTED],line=dict(color='#FFFFFF',width=2)),textinfo='percent',textposition='inside',insidetextfont=dict(color=['#FFFFFF','#193243'],size=15),hovertemplate='%{label}<br>%{value:,.0f} ton (%{percent:.2%})<extra></extra>'))
-    f.update_layout(annotations=[dict(text=fmt(contribution)+'%',x=.5,y=.5,showarrow=False,font=dict(color=INK,size=24))])
-    panel(f,'Bagian Produksi Jawa Timur dari Indonesia','Januari–Oktober','% dari total produksi Indonesia',f'Jawa Timur: {fmt(contribution)}%; seluruh provinsi lainnya: {fmt(100-contribution)}%.',300)
     section('Perubahan panen antartriwulan')
     w=q[q.triwulan.isin([2,3])].pivot(index='komoditas',columns='triwulan',values='produksi_ton').reset_index();w[[2,3]]=w[[2,3]]/1e6;w=w.sort_values('komoditas',ascending=False)
     panel(two_period_bars(w,'komoditas',[(2,'Triwulan II',MUTED),(3,'Triwulan III',THEMES[2][0])],'juta ton'),'Produksi Padi dan Jagung: Triwulan II vs III','April–September','juta ton · satuan produksi masing-masing','Padi turun 20,77% (3,08 menjadi 2,44 juta ton), sedangkan jagung naik 38,64% (0,91 menjadi 1,27 juta ton). Oktober tidak masuk perbandingan karena triwulan IV belum lengkap.',340)
@@ -1003,7 +1019,7 @@ elif page==NAMES[2]:
         ('Posisi Jawa Timur','Pada snapshot data Januari–Oktober, Jawa Timur peringkat 1 padi (9,66 juta ton; 18,43% nasional) dan jagung (3,89 juta ton; 26,92% nasional).',()),
         ('Penyebab','Padi mencapai puncak pada Maret. Sesudah panen raya, kemarau mengurangi kegiatan tanam; produksi padi triwulan III turun 20,77%, sedangkan jagung naik 38,64%. Data belum menjelaskan faktor kenaikan jagung secara terpisah.',(BI_PANEN,PADI_NEWS)),
         ('Makna','Jawa Timur menjadi pemasok pangan utama. Turunnya padi setelah panen raya dapat menekan pasokan beras; BI juga mencatat pengurangan pasokan gabah berkaitan dengan kenaikan harga beras.',(BI_HARGA_BERAS,)),
-    ],('Peringkat dihitung ulang dari total 38 provinsi dan cocok dengan total bulanan Jatim dalam paket. Penyebut persentase memakai baris agregat Indonesia. Padi Maret 2,23 juta ton dan Jan–Sep 9,14 juta ton sesuai laporan BPS setelah pembulatan. Tabel BPS dan kajian BI memakai versi angka sementara yang berbeda; angka terbaru persis Jan–Okt belum terverifikasi seluruhnya. Berita 28 Desember memakai perkiraan setahun penuh, bukan dasar total Januari–Oktober.',(PADI_NEWS,PADI_TABLE,PADI_RANK_SOURCE)))
+    ])
 elif page==NAMES[3]:
     header('Inflasi dan Harga Pangan Jawa Timur','Januari–Oktober')
     dataset_links(3);glossary(3)
@@ -1017,7 +1033,8 @@ elif page==NAMES[3]:
     f=lines(general.bulan_singkat.tolist(),[('IHK umum',general.ihk.tolist(),TEAL)],'poin indeks',low=80,labels=False);f.update_yaxes(title='Poin indeks (2022=100)')
     for x,y in [(general.bulan_singkat.iloc[0],general.ihk.iloc[0]),(general.bulan_singkat.iloc[-1],general.ihk.iloc[-1])]:f.add_annotation(x=x,y=y,text=fmt(y),showarrow=False,yshift=16,font=dict(color=INK,size=12))
     panel(f,'Perkembangan IHK Umum','Januari–Oktober','poin indeks (2022=100)',extremes(general,'ihk','bulan','poin indeks'),305)
-    panel(signed_bars(m,'bulan_singkat','inflasi_mtm_persen','Inflasi','Deflasi','%'),'Inflasi dan Deflasi Bulanan','Januari–Oktober','% dibanding bulan sebelumnya',extremes(m,'inflasi_mtm_persen','bulan','%'),315)
+    panel(signed_bars(m,'bulan_singkat','inflasi_mtm_persen','Inflasi','Deflasi','%',colors=(INFLATION,DEFLATION)),'Inflasi dan Deflasi Bulanan','Januari–Oktober','% dibanding bulan sebelumnya',extremes(m,'inflasi_mtm_persen','bulan','%'),315)
+    st.markdown('<div class="source" style="border:0;padding:0">Sumber tambahan angka Januari: '+direct_ref(IHK_JAN_MTM)+'</div>',unsafe_allow_html=True)
     section('Harga apa yang paling berubah?')
     g=d[d.kelompok.str.casefold().ne('umum')].pivot(index='kelompok',columns='bulan_no',values='ihk')
     g=(100*(g[10]/g[1]-1)).rename('perubahan').reset_index();g=pd.concat([g.nlargest(3,'perubahan'),g.nsmallest(1,'perubahan')]).drop_duplicates('kelompok')
@@ -1032,7 +1049,7 @@ elif page==NAMES[3]:
         ('Kondisi','Tingkat harga umum meningkat (IHK 110,03 → 112,61 poin indeks). Februari mengalami inflasi tertinggi 0,95%; Juli deflasi 0,26%.',()),
         ('Penyebab','BPS menyebut kenaikan harga cabai dan beberapa pangan saat Februari; panen meningkatkan pasokan hortikultura pada Juli. Oktober, cuaca kering membatasi hasil panen cabai dan tomat sehingga harga naik.',(IHK_FEB,IHK_JUL_NEWS,IHK_OCT)),
         ('Makna','Kenaikan harga dapat menekan daya beli jika pendapatan tidak ikut naik. IHK perawatan pribadi dan jasa lainnya turun 1,29% sejak Januari; kelompok ini mencakup emas perhiasan, yang harganya juga turun pada Juli. Minus tidak berarti seluruh produk turun setiap bulan.',(IHK_JUL_NEWS,BI_INFLASI)),
-    ],('IHK Januari, Juli dan Oktober serta inflasi Februari, Juli dan Oktober sesuai publikasi yang diperiksa. Inflasi Januari -0,20% dilengkapi dari rilis BPS yang diberitakan ANTARA karena tidak ada pada CSV inflasi. Harga PIHPS merupakan pengamatan pada tanggal awal bulan; seluruh komoditas dan kelompok IHK belum dicocokkan baris demi baris.',(IHK_JAN,IHK_JAN_MTM,IHK_JUL,IHK_OCT)))
+    ])
 elif page==NAMES[4]:
     header('Realisasi Investasi Jawa Timur','Triwulan I–III')
     dataset_links(4);glossary(4)
@@ -1058,7 +1075,7 @@ elif page==NAMES[4]:
         ('Posisi Jawa Timur','Total Rp110,53 triliun, peringkat keempat nasional. PMDN menyumbang 67,19% dan Kota Surabaya menjadi penerima terbesar.',(BKPM_RANK,)),
         ('Penyebab','Penurunan investasi triwulan III sebesar 5,64% terutama berasal dari PMDN yang berkurang Rp2,32 triliun; PMA naik Rp0,06 triliun. Dari sektor, perdagangan dan reparasi mencatat penurunan terbesar. Alasan keputusan tiap perusahaan belum tersedia.',()),
         ('Makna','Investasi tetap mendukung kapasitas usaha, meski nilai realisasi melambat dibanding triwulan II. BI mencatat pertumbuhan investasi fisik tahunan juga lebih landai; LKPM berbeda cakupannya dari PMTB.',(BI_REGIONAL,)),
-    ],('Total Jawa Timur dan urutan lima provinsi teratas dihitung dari tiga file LKPM yang masing-masing memuat 38 provinsi. Hasil Rp110,53 triliun cocok dengan Rp110,5 triliun pada rilis BKPM setelah pembulatan. Rincian kabupaten dan sektor dihitung dari LKPM.',(BKPM_RANK,)))
+    ])
 elif page==NAMES[5]:
     header('Ekspor dan Impor Jawa Timur','Januari–Oktober')
     dataset_links(5);glossary(5)
@@ -1082,7 +1099,7 @@ elif page==NAMES[5]:
         ('Kondisi','Neraca masih defisit US$ 3,08 miliar, tetapi defisit triwulan III lebih kecil daripada triwulan II. Oktober berbalik menjadi surplus US$ 545,91 juta.',()),
         ('Penyebab','Dari data, impor migas turun US$ 824,19 juta dari triwulan II ke III, sementara ekspor nonmigas naik US$ 478,52 juta. BI mengaitkan perlambatan impor migas tahunan dengan penyesuaian stok, pengurangan pasokan luar negeri dan efisiensi energi.',(BI_PERDAGANGAN,)),
         ('Makna','Ekspor nonmigas memperkuat permintaan terhadap produk Jawa Timur. Impor bahan baku juga diperlukan industri; kenaikan nilai impor tidak otomatis menaikkan harga konsumen.',(TRADE_NEWS,BI_INFLASI)),
-    ],('Ekspor Jan–Okt US$ 24,49 miliar dan Oktober US$ 3,23 miliar sesuai pemberitaan rilis BPS. Impor Jan–Ags dan defisit Jan–Ags juga cocok dengan rilis BPS; total impor Jan–Okt belum dicocokkan seluruhnya.',(TRADE_NEWS,TRADE_BPS)))
+    ])
 elif page==NAMES[6]:
     header('Ketenagakerjaan Jawa Timur','Februari, Mei, Agustus')
     dataset_links(6);glossary(6)
@@ -1111,4 +1128,4 @@ elif page==NAMES[6]:
         ('Kondisi','Penduduk bekerja turun dari 24,46 juta pada Mei menjadi 24,36 juta pada Agustus; TPT naik dari 3,42% ke 3,60%. Dibanding Agustus 2025, TPT justru turun dari 3,88%.',(LABOR_ANTARA,)),
         ('Penyebab','BI menjelaskan penurunan aktivitas pertanian setelah masa panen, kemarau, serta berakhirnya kontrak kerja musiman mengurangi kebutuhan tenaga kerja pada Agustus.',(BI_PANEN,)),
         ('Makna','Pertanian tetap menyerap pekerja terbanyak. Porsi formal naik menjadi 39,27%, tetapi pekerja informal masih dominan. TPT lulusan SMK tertinggi (6,09%); perlu perhatian terhadap kesesuaian keterampilan dan peluang kerja, bukan bukti penyebab langsung.',()),
-    ],('TPT Agustus 3,60%, TPAK 74,88%, penduduk bekerja 24,36 juta sesuai publikasi yang diperiksa. Bagian pekerja pertanian pada data olahan 31,67%; laporan BI mencatat 31,69%. Seluruh rincian kabupaten/kota dan pendidikan belum dicocokkan baris demi baris.',(LABOR_BPS,LABOR_ANTARA,LABOR_NEWS,BI_PANEN)))
+    ])
