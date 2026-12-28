@@ -673,14 +673,14 @@ def interactive_html(fig,height,filename):
     .jei-dim{opacity:.18!important;}
     .barlayer .point,.scatterlayer .point,.pielayer .slice,.scatterlayer .js-line{transition:opacity .12s ease;}
     @media(prefers-reduced-motion:reduce){*{transition:none!important;}}
-    </style></head><body><div class="jei-tools"><span id="jei-status" aria-live="polite"></span><select id="jei-select" aria-label="Pilih data untuk fokus"><option value="">Pilih fokus</option></select><button id="jei-reset" type="button" disabled>Reset</button></div><p id="jei-load-error" hidden>Grafik belum termuat. Aktifkan Mode ringan grafik di sidebar.</p>"""+body+'</body></html>').replace('background:#fff;color:#344956;',f'background:{bg};color:#344956;',1)
+    </style></head><body><div class="jei-tools"><span id="jei-status" aria-live="polite"></span><select id="jei-select" aria-label="Pilih data untuk fokus"><option value="">Pilih fokus</option></select><button id="jei-reset" type="button" disabled>Reset</button></div><p id="jei-load-error" hidden>Grafik belum termuat. Silakan muat ulang halaman.</p>"""+body+'</body></html>').replace('background:#fff;color:#344956;',f'background:{bg};color:#344956;',1)
 
 def render_focus_chart(fig,height,filename):
-    # If someone uploads only app.py or prefers a lighter chart, native Plotly is
+    # If someone uploads only app.py, native Plotly is
     # available without any external script, keeping all pages usable.
     ready=st.get_option('server.enableStaticServing') and (Path(__file__).resolve().parent/'static'/'plotly.min.js').is_file()
-    if not ready or st.session_state.get('light_charts',False):
-        st.plotly_chart(fig,use_container_width=True,config={'displaylogo':False,'responsive':True,'scrollZoom':False},key=f'native_{active_topic}_{chart_no}')
+    if not ready:
+        st.plotly_chart(fig,use_container_width=True,theme=None if active_topic==2 else 'streamlit',config={'displaylogo':False,'responsive':True,'scrollZoom':False},key=f'native_{active_topic}_{chart_no}')
         return
     from streamlit.components.v1 import html as component_html
     component_html(interactive_html(fig,height,filename),height=height+40,scrolling=False)
@@ -826,6 +826,26 @@ def chart(fig,*keys,height=320,reading=None,question=None):
                 if vals:
                     lo=min(0,min(vals));hi=max(0,max(vals));pad=max((hi-lo)*.18,.0001)
                     fig.update_xaxes(range=[lo-pad if lo<0 else 0,hi+pad],zeroline=True,zerolinecolor='#9AABB5')
+        if active_topic==2:
+            # Always show a readable legend, including single-series charts.
+            # Keep the original trace colours, values, chart type and focus behaviour.
+            labels_by_chart={
+                'Produksi bulanan':f'Produksi {kom.lower()} (ton)',
+                'Kontribusi terhadap nasional':'Kontribusi Jawa Timur (%)',
+                'Perubahan produksi terhadap bulan sebelumnya':'Perubahan produksi (%)',
+                'Produksi kumulatif':f'Total produksi {kom.lower()} (ton)',
+            }
+            if base in labels_by_chart:
+                for trace in fig.data:
+                    trace.update(name=labels_by_chart[base],showlegend=True)
+            else:
+                for trace in fig.data:
+                    trace.update(showlegend=True)
+                    if trace.type=='bar' and trace.name=='Provinsi lain':
+                        trace.update(name='Provinsi lainnya')
+            fig.update_layout(showlegend=True,legend=dict(font=dict(family='Segoe UI, Arial, sans-serif',size=13,color='#193243'),bgcolor=soft,borderwidth=0,title_text=''))
+            if not any(t.type=='pie' for t in fig.data):
+                fig.update_layout(margin=dict(t=52))
         unit='%' if '%' in title else ' pp' if 'persen poin' in title else ' juta USD' if 'juta USD' in title else ' triliun Rp' if ('triliun Rp' in title or 'triliun rupiah' in title) else ' ton' if 'ton' in title else ' poin indeks' if 'poin indeks' in title else ''
         for trace in fig.data:
             name=esc(trace.name or title.split(' • ')[0])
@@ -1025,7 +1045,6 @@ with st.sidebar:
         prefix=f'{i:02d}'
         # Inline Markdown code creates a separate number badge; native callbacks keep navigation functional.
         st.button(f'`{prefix}` {NAV_LABELS[i]}',key=f'nav_{i}',type='primary' if page==name else 'secondary',use_container_width=True,on_click=go,args=(name,))
-    st.toggle('Mode ringan grafik', key='light_charts', help='Gunakan grafik standar bila koneksi lambat atau grafik fokus tidak tampil.')
 if not (ROOT/TOPICS[1]).is_dir():st.error(f'Dataset enam topik belum lengkap. Periksa dashboard_data.zip.');st.stop()
 if page==NAMES[1]:
     header('Gambaran ekonomi Jawa Timur dilihat dari PDRB','Triwulan I–III','01 / PDRB')
