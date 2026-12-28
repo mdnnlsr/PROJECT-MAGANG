@@ -512,7 +512,6 @@ def explain_topic(topic):
     [data-testid="stMain"] [data-testid="stExpander"] summary p,
     [data-testid="stMain"] [data-testid="stExpander"] summary span,
     [data-testid="stMain"] [data-testid="stExpander"] summary svg {{color:#193243!important;fill:currentColor;}}
-    [data-testid="stMain"] [data-testid="stExpander"] summary {{background:#fff!important;}}
     [data-testid="stMain"] [data-testid="stExpander"] [data-testid="stMarkdownContainer"] p,
     [data-testid="stMain"] [data-testid="stExpander"] [data-testid="stMarkdownContainer"] li,
     [data-testid="stMain"] [data-testid="stExpander"] [data-testid="stCaptionContainer"] {{color:#344956!important;}}
@@ -660,9 +659,10 @@ FOCUS_JS = r"""
 """
 
 def interactive_html(fig,height,filename):
-    # Include the installed Plotly.js bundle locally; works offline.
+    # Shared Plotly library: each iframe sends only its chart, not another 4.7MB bundle.
     bg=fig.layout.paper_bgcolor or '#ffffff'
-    body=fig.to_html(full_html=False,include_plotlyjs=True,default_width='100%',default_height=f'{height}px',config={'responsive':True,'displaylogo':False,'displayModeBar':'hover','scrollZoom':False,'toImageButtonOptions':{'format':'png','filename':filename,'scale':2}},post_script=FOCUS_JS)
+    body=fig.to_html(full_html=False,include_plotlyjs='app/static/plotly.min.js',default_width='100%',default_height=f'{height}px',config={'responsive':True,'displaylogo':False,'displayModeBar':'hover','scrollZoom':False,'toImageButtonOptions':{'format':'png','filename':filename,'scale':2}},post_script=FOCUS_JS)
+    body=body.replace('<script charset="utf-8" src="app/static/plotly.min.js"></script>', '<script charset="utf-8" src="app/static/plotly.min.js" onerror="document.getElementById(&quot;jei-load-error&quot;).hidden=false"></script>')
     return ("""<!doctype html><html lang="id"><head><meta charset="utf-8"><style>
     html,body{margin:0;padding:0;background:#fff;color:#344956;font:12px Segoe UI,Arial,sans-serif;}
     .jei-tools{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-height:30px;padding:0 3px 3px;box-sizing:border-box;}
@@ -673,9 +673,15 @@ def interactive_html(fig,height,filename):
     .jei-dim{opacity:.18!important;}
     .barlayer .point,.scatterlayer .point,.pielayer .slice,.scatterlayer .js-line{transition:opacity .12s ease;}
     @media(prefers-reduced-motion:reduce){*{transition:none!important;}}
-    </style></head><body><div class="jei-tools"><span id="jei-status" aria-live="polite"></span><select id="jei-select" aria-label="Pilih data untuk fokus"><option value="">Pilih fokus</option></select><button id="jei-reset" type="button" disabled>Reset</button></div>"""+body+'</body></html>').replace('background:#fff;color:#344956;',f'background:{bg};color:#344956;',1)
+    </style></head><body><div class="jei-tools"><span id="jei-status" aria-live="polite"></span><select id="jei-select" aria-label="Pilih data untuk fokus"><option value="">Pilih fokus</option></select><button id="jei-reset" type="button" disabled>Reset</button></div><p id="jei-load-error" hidden>Grafik belum termuat. Aktifkan Mode ringan grafik di sidebar.</p>"""+body+'</body></html>').replace('background:#fff;color:#344956;',f'background:{bg};color:#344956;',1)
 
 def render_focus_chart(fig,height,filename):
+    # If someone uploads only app.py or prefers a lighter chart, native Plotly is
+    # available without any external script, keeping all pages usable.
+    ready=st.get_option('server.enableStaticServing') and (Path(__file__).resolve().parent/'static'/'plotly.min.js').is_file()
+    if not ready or st.session_state.get('light_charts',False):
+        st.plotly_chart(fig,use_container_width=True,config={'displaylogo':False,'responsive':True,'scrollZoom':False},key=f'native_{active_topic}_{chart_no}')
+        return
     from streamlit.components.v1 import html as component_html
     component_html(interactive_html(fig,height,filename),height=height+40,scrolling=False)
 
@@ -889,159 +895,71 @@ def signals(items):
         with col:
             st.markdown(f'<div class="signal" style="--signal:{THEMES[i][0]}"><div class="signal-label">{esc(label)}</div><div class="signal-value">{esc(value)}</div><div class="signal-detail">{esc(detail)}</div><div class="signal-period">{esc(period)}</div></div>',unsafe_allow_html=True)
 
-# Rujukan analisis, bukan tautan unduhan dataset.
-# Halaman PDF memakai nomor halaman PDF (nomor halaman cetak dicantumkan pada label).
-BI_REGIONAL = 'https://www.bi.go.id/id/publikasi/laporan/lpp/Pages/Laporan-Perekonomian-Provinsi-Jawa-Timur-November-2026.aspx'
-BI_PDF = 'https://www.bi.go.id/id/publikasi/laporan/lpp/Documents/Laporan%20Perekonomian%20Provinsi%20Jawa%20Timur%20November%202026.pdf'
-BI_INFLASI = ('Bank Indonesia — Penyebab inflasi dan pentingnya kestabilan harga', 'https://www.bi.go.id/id/fungsi-utama/moneter/inflasi/Default.aspx')
-BPS_PDRB_Q2 = ('BPS Jatim — pertumbuhan triwulan II, 5 Agustus 2026', 'https://jatim.bps.go.id/id/pressrelease/2026/08/05/1581/ekonomi-jawa-timur-triwulan-ii-2026-tumbuh-5-72-persen--y-on-y-.html')
-BPS_PDRB_Q3 = ('Bisnis.com — keterangan BPS Jatim, 5 November 2026', 'https://surabaya.bisnis.com/read/20261105/532/2018860/ekonomi-jatim-tumbuh-582-di-kuartal-iii2026-lampaui-nasional')
-BPS_PADI = ('ANTARA — penjelasan BPS Jatim tentang luas panen dan produksi, 2 November 2026', 'https://jatim.antaranews.com/berita/1114411/bps-catat-realisasi-luas-panen-padi-jatim-capai-161-hektare')
-DPKP_JAGUNG = ('Suara Surabaya — keterangan Dinas Pertanian dan Ketahanan Pangan Jatim, 29 September 2026', 'https://www.suarasurabaya.net/kelanakota/2026/24-hektare-lahan-jagung-di-jatim-gagal-panen-akibat-kekeringan-ekstrem/')
-FEB_INFLASI = ('ANTARA — keterangan BPS Jatim, 2 Maret 2026', 'https://www.antaranews.com/berita/5447118/bps-jatim-cabai-hingga-beras-picu-inflasi-095-persen-pada-februari')
-FEB_BI = ('Bank Indonesia — Analisis Inflasi Februari 2026, hlm. 2', 'https://www.bi.go.id/id/publikasi/laporan/Documents/Analisis-Inflasi-TPIP-Februari-2026.pdf#page=2')
-JUL_INFLASI = ('ANTARA — keterangan BPS Jatim, 3 Agustus 2026', 'https://jatim.antaranews.com/berita/1087313/bps-bawang-merah-hingga-tomat-dorong-jatim-deflasi-026-persen')
-JUL_EMAS = ('RRI — keterangan BPS Jatim, 3 Agustus 2026', 'https://rri.co.id/surabaya/ekonomi/makro/2622985/jawa-timur-deflasi-026-persen-pada-juli-2026-dipicu-turunnya-harga-hortikultura')
-OCT_INFLASI = ('ANTARA — keterangan BPS Jatim, 2 November 2026', 'https://jatim.antaranews.com/berita/1114499/bps-catat-cabai-hingga-ikan-sebabkan-inflasi-jatim-007-persen')
-BKPM_TOTAL = ('Kementerian Investasi/BKPM — siaran pers 19 Oktober 2026', 'https://bkpm.go.id/id/info/siaran-pers/dua-tahun-pemerintahan-presiden-prabowo-investasi-tembus-rp3-923-2-triliun-dan-serap-5-49-juta-tenaga-kerja')
-DPMPTSP_Q2 = ('Radar Surabaya — keterangan Kepala DPMPTSP Jatim, 27 Agustus 2026', 'https://radarsurabayabisnis.jawapos.com/perbankan-keuangan/2608270001/tembus-rp4009-triliun-investasi-di-jatim-serap-74-ribu-tenaga-kerja')
-TRADE_OCT = ('RRI — keterangan BPS Jatim, 4 Desember 2026', 'https://rri.co.id/surabaya/ekonomi/makro/2953348/ekspor-jatim-oktober-2026-naik-3317-persen')
-LABOR_MEI = ('BPS Jatim — keadaan ketenagakerjaan Mei 2026, 5 Agustus 2026', 'https://jatim.bps.go.id/id/pressrelease/2026/08/05/1582/jumlah-angkatan-kerja-di-jawa-timur-pada-mei-2026-mencapai-25-32-juta-orang-.html')
-LABOR_AGS = ('ANTARA — keterangan Pemprov berdasarkan BPS Jatim, 7 November 2026', 'https://jatim.antaranews.com/berita/1116375/ekonomi-jatim-tumbuh-583-persen-tertinggi-se-jawa')
-def bi_chapter(chapter, printed, pdf_page):
-    return (f'BI Jatim — Laporan Perekonomian November 2026, {chapter}, hlm. {printed}', BI_PDF+f'#page={pdf_page}')
+# Angka YoY dan penjelasan regional: BI, Laporan Perekonomian Provinsi Jawa Timur November 2026
+# https://www.bi.go.id/id/publikasi/laporan/lpp/Pages/Laporan-Perekonomian-Provinsi-Jawa-Timur-November-2026.aspx
+# Tambahan angka inflasi Januari (-0,20%): https://jatim.bps.go.id/id/statistics-table/2/MSMy/inflasi--m-to-m--jawa-timur--mei-2026.html
+# Faktor umum inflasi: https://www.bi.go.id/id/fungsi-utama/moneter/inflasi/Default.aspx
+# Analisis bulanan menggunakan data paket dashboard; pembanding utama adalah Q2 dan Q3.
+ASPECT_LABELS = ['PDRB','Pertanian dan Pangan','Inflasi dan Harga Pangan','Investasi','Ekspor dan Impor','Ketenagakerjaan']
+# Ringkasan disusun dari snapshot dataset 2026; tidak menghitung ulang seluruh
+# topik saat navigasi. Sumber analisis ditautkan langsung pada klaim terkait.
+BI_REPORT = 'https://www.bi.go.id/id/publikasi/laporan/lpp/Documents/Laporan%20Perekonomian%20Provinsi%20Jawa%20Timur%20November%202026.pdf'
+BI_INFLASI = ('Bank Indonesia – Penyebab inflasi dan dampaknya', 'https://www.bi.go.id/id/fungsi-utama/moneter/inflasi/Default.aspx')
+BI_REGIONAL = ('Bank Indonesia Jatim – Laporan Perekonomian November 2026', 'https://www.bi.go.id/id/publikasi/laporan/lpp/Pages/Laporan-Perekonomian-Provinsi-Jawa-Timur-November-2026.aspx')
+def bi_ref(chapter, pages, pdf_page):
+    return (f'BI Jatim, November 2026 – {chapter}, hlm. {pages}', BI_REPORT+f'#page={pdf_page}')
+
+TOPIC_SUMMARIES = {
+1: ('PDRB', 'Triwulan I–III 2026', [
+    ('Kondisi ekonomi', 'PDRB riil meningkat dari Rp538,59 triliun pada triwulan II menjadi Rp548,27 triliun pada triwulan III. Namun, laju pertumbuhan antartriwulan melambat dari 2,85% ke 1,80%. Secara tahunan, laju pertumbuhan justru naik dari 5,72% menjadi 5,82% karena periode pembandingnya berbeda.', (BI_REGIONAL,)),
+    ('Mengapa laju antartriwulan melambat?', 'Berdasarkan perhitungan PDRB, penurunan sumbangan sektor terbesar berasal dari pertanian, kehutanan dan perikanan (-0,40 poin persentase). BI mencatat aktivitas tanam turun setelah panen raya Maret–April, sedangkan kemarau menekan kegiatan hortikultura. Dari sisi pengeluaran, sumbangan konsumsi rumah tangga berubah dari +1,53 menjadi -0,02 poin persentase dan sumbangan ekspor berkurang 1,31 poin persentase. Penurunan sumbangan ini menjelaskan perlambatan secara akuntansi; alasan perubahan belanja tiap rumah tangga tidak tersedia.', (bi_ref('Bab I §1.3.3', '14–15', 39),bi_ref('Bab V §5.2.1', '86–87', 111))),
+    ('Apa yang masih mendorong ekonomi?', 'Pertanian tetap tumbuh 6,29% dibanding triwulan II, sementara PMTB memberi sumbangan +1,33 poin persentase dari sisi pengeluaran. Pada pembanding tahunan, BI menjelaskan meningkatnya aktivitas belanja dan mobilitas serta membaiknya ekspor neto membantu pertumbuhan. Investasi dan konsumsi pemerintah tumbuh lebih landai. Ini konteks tahunan, bukan sebab langsung seluruh perubahan antartriwulan.', (BI_REGIONAL,)),
+], 'Ekonomi Jawa Timur masih tumbuh hingga triwulan III, tetapi laju antartriwulannya melambat. Sumbangan dari dua pendekatan PDRB merupakan dua cara membaca ekonomi yang sama, bukan untuk dijumlahkan. Data setahun penuh belum tersedia.'),
+2: ('Pertanian dan Pangan', 'Januari–Oktober 2026; fokus triwulan II–III', [
+    ('Kondisi produksi', 'Jawa Timur berada pada peringkat pertama produksi padi dan jagung nasional pada Januari–Oktober. Produksi padi 9,66 juta ton GKG (18,43% nasional) dan jagung 3,89 juta ton pipilan kering kadar air 14% (26,92% nasional). Namun, dari triwulan II ke III, produksi padi turun 20,77% menjadi 2,44 juta ton, sedangkan jagung naik 38,64% menjadi 1,27 juta ton.', ()),
+    ('Mengapa produksi padi turun?', 'Puncak panen terjadi pada Maret dengan luas panen sekitar 390 ribu hektare dan produksi sekitar 2,23 juta ton GKG. Setelah panen raya Maret–April, berkurangnya aktivitas tanam dalam musim kemarau menekan produksi. BPS dan BI menjelaskan pola musim ini; laporan BI menggunakan estimasi produksi yang berbeda dari snapshot grafik, sehingga digunakan sebagai rujukan konteks.', (('ANTARA – Penjelasan BPS Jatim, 2 November 2026', 'https://jatim.antaranews.com/berita/1114411/bps-catat-realisasi-luas-panen-padi-jatim-capai-161-hektare'),bi_ref('Bab V §5.2.1','86–87',111))),
+    ('Mengapa jagung berbeda arah?', 'Produksi jagung Agustus (545.135 ton) lebih besar dari Juli (323.245 ton), membantu menaikkan total triwulan III. Dinas Pertanian dan Ketahanan Pangan Jatim menyebut gagal panen akibat kekeringan hanya terjadi di sebagian kecil lahan jagung dan pasokannya diperkirakan tetap surplus. Perbedaan pola panen membantu menjelaskan hasilnya, tetapi data produksi belum memisahkan pengaruh luas panen dan produktivitas.', (('Suara Surabaya – Keterangan DPKP Jatim, 29 September 2026','https://www.suarasurabaya.net/kelanakota/2026/24-hektare-lahan-jagung-di-jatim-gagal-panen-akibat-kekeringan-ekstrem/'),)),
+    ('Dampak terhadap pasokan', 'Produksi padi yang berkurang dapat menekan pasokan beras bila stok atau pasokan daerah lain tidak mencukupi. Gangguan pasokan dapat mendorong harga. Jagung turut menopang ketersediaan pakan ternak; kondisi ini dapat membantu menjaga biaya produksi unggas. Data produksi tidak mengukur langsung stok, konsumsi atau pengaruhnya terhadap harga.', (BI_INFLASI,)),
+], 'Kapasitas pangan Jawa Timur besar, tetapi hasil panen berbeda menurut musim dan komoditas. Penurunan padi antartriwulan bukan bukti bahwa produksi setahun penuh atau seluruh sektor pertanian menurun.'),
+3: ('Inflasi dan Harga Pangan', 'Januari–Oktober 2026', [
+    ('Kondisi harga', 'IHK umum meningkat dari 110,03 menjadi 112,61 poin indeks (2022=100), atau 2,34% dibanding Januari. Inflasi Oktober 0,07% bulanan dan 3,09% tahunan. Inflasi bulanan tertinggi terjadi pada Februari (0,95%) dan terendah pada Juli (-0,26%).', ()),
+    ('Mengapa inflasi Februari tinggi?', 'Cuaca yang kurang mendukung di sentra produksi menghambat pasokan cabai. Menjelang Ramadan, permintaan pangan meningkat, sementara harga emas global turut bergerak naik. BPS menyebut cabai rawit, emas perhiasan dan daging ayam ras sebagai pendorong utama inflasi Februari.', (('ANTARA – Penjelasan BPS Jatim, 2 Maret 2026','https://www.antaranews.com/berita/5447118/bps-jatim-cabai-hingga-beras-picu-inflasi-095-persen-pada-februari'),('BI – Analisis Inflasi Februari 2026, hlm. 2','https://www.bi.go.id/id/publikasi/laporan/Documents/Analisis-Inflasi-TPIP-Februari-2026.pdf#page=2'))),
+    ('Mengapa Juli deflasi, tetapi Oktober kembali inflasi?', 'Pada Juli, perbaikan pasokan bawang merah, tomat dan hortikultura lain serta turunnya harga emas membantu menurunkan harga umum. Pada Oktober, BPS menjelaskan bahwa musim hujan yang mundur dan kekurangan air mengurangi hasil panen cabai dan tomat, sehingga pasokan terbatas dan harga naik. Sebagian barang lain tetap turun sehingga inflasi umum hanya 0,07%.', (('ANTARA – Penjelasan BPS tentang deflasi Juli, 3 Agustus 2026','https://jatim.antaranews.com/berita/1087313/bps-bawang-merah-hingga-tomat-dorong-jatim-deflasi-026-persen'),('ANTARA – Penjelasan BPS tentang inflasi Oktober, 2 November 2026','https://jatim.antaranews.com/berita/1114499/bps-catat-cabai-hingga-ikan-sebabkan-inflasi-jatim-007-persen'))),
+    ('Mengapa kelompok Perawatan Pribadi dan Jasa Lainnya sering negatif?', 'IHK kelompok ini 137,54 pada Februari dan 132,09 poin indeks pada Oktober (-1,29% dibanding Januari). Salah satu komoditasnya adalah emas perhiasan. BPS mencatat harga emas perhiasan turun 4,96% pada Juli. Dalam grafik perubahan terhadap Januari, indeks Agustus bisa meningkat dibanding Juli tetapi tetap negatif terhadap Januari. Ini tidak berarti setiap komoditas perawatan pribadi turun atau semua penurunan disebabkan emas.', (('RRI – Keterangan BPS Jatim, 3 Agustus 2026','https://rri.co.id/surabaya/ekonomi/makro/2622985/jawa-timur-deflasi-026-persen-pada-juli-2026-dipicu-turunnya-harga-hortikultura'),)),
+    ('Dampak terhadap daya beli', 'Inflasi adalah ukuran kenaikan harga secara umum, bukan penyebab semua harga otomatis naik. Bila pendapatan tidak naik secepat harga, uang yang sama membeli lebih sedikit barang. Kenaikan biaya bahan baku impor atau pelemahan rupiah juga dapat diteruskan menjadi harga jual yang lebih tinggi. Konsumsi dapat tertahan, tetapi besarnya dampak terhadap PDRB belum dihitung dalam dashboard.', (BI_INFLASI,)),
+], 'Tingkat harga umum meningkat selama periode pengamatan. Perubahan pasokan, permintaan dan harga komoditas tertentu menjelaskan sebagian pergerakannya; kestabilan harga membantu menjaga daya beli.'),
+4: ('Realisasi Investasi', 'Triwulan I–III 2026', [
+    ('Kondisi investasi', 'Total realisasi Januari–September Rp110,53 triliun, selaras dengan publikasi BKPM Rp110,5 triliun setelah pembulatan. Realisasi triwulan III Rp37,83 triliun, turun 5,64% dibanding triwulan II (Rp40,09 triliun), tetapi meningkat 24,41% dibanding triwulan III tahun sebelumnya menurut BI.', (('BKPM – Siaran pers realisasi investasi, 19 Oktober 2026','https://bkpm.go.id/id/info/siaran-pers/dua-tahun-pemerintahan-presiden-prabowo-investasi-tembus-rp3-923-2-triliun-dan-serap-5-49-juta-tenaga-kerja'),bi_ref('Bab I §1.2.2','7–8',32))),
+    ('Bagian yang menyebabkan total lebih rendah', 'Penurunan dari triwulan II terutama berasal dari PMDN yang berkurang Rp2,32 triliun, sementara PMA bertambah Rp0,06 triliun. Penurunan sektoral terbesar terjadi pada Perdagangan dan Reparasi (Rp2,29 triliun); kenaikan terbesar pada Industri Makanan (Rp3,23 triliun). Ini merupakan hasil perhitungan perubahan nilai, bukan alasan keputusan tiap perusahaan.', ()),
+    ('Mengapa aktivitas investasi lebih landai?', 'BI menjelaskan perlambatan PMTB secara tahunan terkait investasi mesin dan peralatan yang lebih landai, ditandai melambatnya pertumbuhan impor barang modal dan kondisi investasi dunia usaha. Pembangunan proyek infrastruktur dan investasi industri makanan, perumahan, serta kimia masih menopang kegiatan ekonomi. Kajian ini merupakan konteks ekonomi, bukan bukti langsung penurunan LKPM antartriwulan.', (bi_ref('Bab I §1.2.2','7–8',32),)),
+    ('Dampak bagi produksi dan pekerjaan', 'Penanaman modal pada fasilitas dan mesin dapat menambah kapasitas produksi dan kesempatan kerja. BKPM menekankan peran investasi dalam penyerapan tenaga kerja. LKPM berbeda cakupan dengan PMTB dalam PDRB; tidak tepat menyamakan atau menjumlahkan keduanya.', (('BKPM – Siaran pers investasi dan penyerapan tenaga kerja, 19 Oktober 2026','https://bkpm.go.id/id/info/siaran-pers/dua-tahun-pemerintahan-presiden-prabowo-investasi-tembus-rp3-923-2-triliun-dan-serap-5-49-juta-tenaga-kerja'),)),
+], 'Investasi tetap berperan dalam kegiatan ekonomi, meskipun nilai realisasi antartriwulan turun. Penyebab keputusan masing-masing perusahaan tidak tersedia di LKPM.'),
+5: ('Ekspor dan Impor', 'Januari–Oktober 2026', [
+    ('Kondisi perdagangan', 'Nilai ekspor US$24.493,98 juta dan impor US$27.575,66 juta, sehingga defisit US$3.081,68 juta. Defisit triwulan II sebesar US$1.836,87 juta menyempit menjadi US$546,59 juta pada triwulan III. Oktober mencatat surplus US$545,91 juta.', ()),
+    ('Mengapa defisit menyempit?', 'Dari triwulan II ke III, ekspor nonmigas naik US$478,52 juta dan impor migas berkurang US$824,19 juta. BI menjelaskan pertumbuhan impor migas secara tahunan melambat karena berkurangnya pasokan luar negeri, penyesuaian persediaan kilang dan efisiensi penggunaan energi industri. Ini menjelaskan konteks perdagangan migas, bukan ukuran pengaruh tiap faktor terhadap perubahan antartriwulan.', (bi_ref('Bab I §1.2.3','10',35),)),
+    ('Mengapa Oktober surplus?', 'Dibanding September, ekspor naik 21,79%, terutama nonmigas yang bertambah US$576,43 juta, sedangkan impor turun 2,87%. BPS menjelaskan ekspor nonmigas menopang nilai ekspor Oktober. Tembaga juga mencatat kenaikan nilai terbesar dalam periode Januari–Oktober dibanding tahun sebelumnya; belum ada rincian yang membuktikan besar andil tembaga terhadap kenaikan dari September.', (('RRI – Keterangan BPS Jatim, 4 Desember 2026','https://rri.co.id/surabaya/ekonomi/makro/2953348/ekspor-jatim-oktober-2026-naik-3317-persen'),)),
+    ('Dampak terhadap ekonomi dan harga', 'Permintaan ekspor dapat meningkatkan produksi perusahaan. Sebaliknya, kenaikan harga input impor atau pelemahan rupiah dapat meningkatkan biaya produksi, lalu harga jual. Namun nilai impor dipengaruhi jumlah dan harga barang; kenaikan nilai impor bukan bukti harga barang pasti naik. Impor barang modal dan bahan baku juga dapat membantu produksi.', (BI_INFLASI,)),
+], 'Perdagangan luar negeri masih defisit kumulatif, tetapi membaik pada triwulan III dan surplus pada Oktober. Defisit adalah selisih nilai ekspor dan impor, bukan otomatis kerugian atau utang.'),
+6: ('Ketenagakerjaan', 'Februari, Mei, dan Agustus 2026', [
+    ('Kondisi tenaga kerja', 'TPT naik dari 3,42% pada Mei menjadi 3,60% pada Agustus. Penduduk bekerja berkurang dari 24,46 menjadi 24,36 juta orang dan penganggur bertambah dari 0,86 menjadi 0,91 juta orang. Dibanding Agustus 2025, TPT justru menurun dari 3,88% menjadi 3,60%.', (bi_ref('Bab V §5.2.1','86–87',111),)),
+    ('Mengapa penyerapan tenaga kerja melemah?', 'Proporsi pekerja paruh waktu berkurang dari 29,72% ke 27,87%. BI menjelaskan berakhirnya panen raya, terbatasnya aktivitas tanam saat kemarau, dan berakhirnya kontrak kerja temporer di perdagangan menurunkan kebutuhan sebagian pekerja. Tidak semua pekerja yang berhenti kemudian menjadi penganggur.', (bi_ref('Bab V §5.2.1','86–87',111),)),
+    ('Mengapa pekerjaan formal meningkat tetapi pengangguran juga naik?', 'Porsi formal naik dari 36,18% menjadi 39,27%. BI mengaitkan peningkatan kebutuhan pekerja formal dengan kegiatan konstruksi, transportasi dan akomodasi secara tahunan. Di sisi lain, TPT SMK pada Agustus sebesar 6,09% merupakan yang tertinggi menurut pendidikan. Ketidaksesuaian keterampilan dengan kebutuhan dunia usaha menjadi salah satu kendala yang dibahas BI; tidak cukup untuk membuktikan sebab setiap pengangguran lulusan.', (bi_ref('Bab V §5.2.1','86–88',111),bi_ref('Bab V Boks 4','94–95',119))),
+    ('Dampak terhadap masyarakat', 'Berkurangnya kesempatan kerja dapat menekan pendapatan dan kemampuan belanja. Peningkatan penyerapan tenaga kerja produktif dapat membantu masyarakat menikmati manfaat pertumbuhan. Perubahan survei ketenagakerjaan tidak mengukur besarnya dampak langsung terhadap PDRB.', (bi_ref('Bab V §5.2.1','86–87',111),)),
+], 'Pasar kerja Agustus melemah dibanding Mei, tetapi TPT tahunan membaik dan porsi formal meningkat. Perluasan kesempatan kerja dan kesesuaian keterampilan tetap penting.')
+}
 
 def analysis_panel(topic):
-    """Ringkasan khusus tiap topik. Angka dihitung dari snapshot seluruh provinsi;
-    penjelasan sumber eksternal dipisah dari hasil hitung dan mekanisme ekonomi."""
-    blocks=[]
-    def add(label, body, refs=()):
-        blocks.append((label,body,refs))
-    if topic==1:
-        scope='Triwulan I–III 2026; fokus perubahan triwulan II ke III'
-        p=data(1,'pdrb_ringkasan_2026.csv').sort_values('triwulan')
-        sec=data(1,'pdrb_lapangan_usaha_2026.csv')
-        exp=data(1,'pdrb_pengeluaran_2026.csv')
-        p2,p3=p.iloc[1],p.iloc[2]
-        sp=sec.pivot(index='kategori',columns='triwulan',values='sumber_pertumbuhan_pp')
-        ep=exp.pivot(index='kategori',columns='triwulan',values='sumber_pertumbuhan_pp')
-        ds=sp[3]-sp[2];de=ep[3]-ep[2]
-        rt='1. Pengeluaran Konsumsi Rumah Tangga';pmtb='4. Pembentukan Modal Tetap Bruto'
-        ek='6. Ekspor Barang dan Jasa';im='7. Impor Barang dan Jasa'
-        ag=sec[sec.triwulan.eq(3)&sec.kode_sektor.eq('A')].iloc[0]
-        add('Kondisi ekonomi',
-            f'PDRB riil meningkat dari Rp {fmt(p2.adhk_triliun)} menjadi Rp {fmt(p3.adhk_triliun)} triliun. Laju pertumbuhan antartriwulan turun dari {fmt(p2.pertumbuhan_qtq_persen)}% ke {fmt(p3.pertumbuhan_qtq_persen)}% ({signed(p3.pertumbuhan_qtq_persen-p2.pertumbuhan_qtq_persen," poin persentase")}). Artinya nilai produksi bertambah, tetapi lebih lambat. Secara tahunan, pertumbuhan justru naik dari 5,72% ke 5,82%; keduanya memakai pembanding berbeda.',(BPS_PDRB_Q2,BPS_PDRB_Q3))
-        add('Mengapa laju pertumbuhan antartriwulan melambat?',
-            f'Dari perhitungan sumbangan PDRB, {ds.idxmin()} paling banyak mengurangi laju pertumbuhan ({signed(ds.min()," poin persentase")}); sektor tersebut tetap tumbuh {fmt(ag.pertumbuhan_qtq_persen)}%. Dari sisi pengeluaran, sumbangan konsumsi rumah tangga turun dari {signed(ep.loc[rt,2]," poin persentase")} ke {signed(ep.loc[rt,3]," poin persentase")} dan ekspor barang/jasa berkurang {fmt(abs(de.loc[ek]))} poin persentase. Ini menjelaskan asal perlambatan secara hitungan, bukan alasan setiap rumah tangga mengubah belanja. Penurunan sumbangan pertanian berkaitan dengan berakhirnya puncak panen Maret–April dan terbatasnya tanam saat kemarau, yang juga disebut BI dalam kajian regional.',(bi_chapter('Bab V §5.2.1','86–87',111),))
-        add('Apa yang masih menopang ekonomi?',
-            f'PMTB menyumbang {signed(ep.loc[pmtb,3]," poin persentase")} pada pertumbuhan triwulan III; sumbangan impor menjadi kurang negatif sehingga menahan perlambatan. Dalam perbandingan tahunan, BI menjelaskan pertumbuhan ditopang aktivitas belanja dan mobilitas, serta perbaikan ekspor neto; investasi dan belanja pemerintah tumbuh lebih landai. Itu merupakan konteks YoY, bukan klaim penyebab langsung seluruh perubahan QtQ.',(( 'BI Jatim — ringkasan laporan November 2026', BI_REGIONAL),))
-        result='Hingga triwulan III, ekonomi Jawa Timur masih tumbuh. Perlu dibedakan antara laju tahunan yang meningkat dan laju antartriwulan yang melambat. Data setahun penuh belum tersedia; sumbangan dari pendekatan sektor dan pengeluaran tidak boleh dijumlahkan.'
-    elif topic==2:
-        scope='Januari–Oktober 2026; perbandingan triwulan II–III'
-        crops=data(2,'produksi_jatim_bulanan_2026.csv')
-        p=crops[crops.komoditas.eq('Padi')].sort_values('bulan_no')
-        j=crops[crops.komoditas.eq('Jagung')].sort_values('bulan_no')
-        pr=data(2,'produksi_jatim_triwulan_2026.csv').pivot(index='triwulan',columns='komoditas',values='produksi_ton')
-        add('Kondisi produksi',
-            f'Produksi padi (gabah kering giling/GKG) turun {fmt(abs(pct_change(pr.loc[2,"Padi"],pr.loc[3,"Padi"])))}%, dari {fmt(pr.loc[2,"Padi"]/1e6)} menjadi {fmt(pr.loc[3,"Padi"]/1e6)} juta ton; jagung pipilan kering kadar air 14% naik {fmt(pct_change(pr.loc[2,"Jagung"],pr.loc[3,"Jagung"]))}% menjadi {fmt(pr.loc[3,"Jagung"]/1e6)} juta ton. Puncak padi terjadi pada {p.loc[p.produksi_ton.idxmax(),"bulan"]} ({fmt(p.produksi_ton.max()/1e6)} juta ton).')
-        add('Mengapa produksi padi turun?',
-            'BPS Jatim menyebut puncak luas panen pada Maret (sekitar 0,39 juta hektare), sehingga hasil panen juga memuncak saat itu. BI menjelaskan aktivitas tanam padi melemah setelah masa panen raya Maret–April, saat kemarau mengurangi ketersediaan air. Estimasi produksi dalam laporan BI berbeda dari angka pada grafik; rujukan ini digunakan untuk konteks musim. Artinya produksi turun dibandingkan triwulan sebelumnya karena musim dan aktivitas tanam berubah; bukan berarti produksi padi sepanjang 2026 turun.',
-            (BPS_PADI,bi_chapter('Bab V §5.2.1','86–87',111)))
-        add('Mengapa produksi jagung berbeda arah?',
-            f'Produksi jagung Agustus mencapai {fmt(j.loc[j.bulan_no.eq(8),"produksi_ton"].iloc[0],0)} ton, jauh di atas Juli ({fmt(j.loc[j.bulan_no.eq(7),"produksi_ton"].iloc[0],0)} ton). Dinas Pertanian dan Ketahanan Pangan Jatim melaporkan kekeringan menyebabkan gagal panen di sebagian kecil lahan jagung, tetapi pasokan provinsi diperkirakan masih surplus. Ini membantu menjelaskan mengapa kendala kemarau tidak berarti semua komoditas menurun. Besarnya kenaikan jagung per triwulan belum dapat dipisahkan antara luas panen, produktivitas, dan waktu panen dari dataset produksi saja.',(DPKP_JAGUNG,))
-        add('Dampak pada pasokan dan ekonomi',
-            'Panen padi yang berkurang dapat mempersempit pasokan beras jika stok dan pasokan dari daerah lain tidak mencukupi. Bank Indonesia menjelaskan gangguan pasokan merupakan salah satu mekanisme kenaikan harga. Di sisi lain, panen komoditas perkebunan serta perikanan turut menopang sektor pertanian secara keseluruhan; karena itu penurunan padi tidak menandakan seluruh sektor pertanian melemah.',(BI_INFLASI,bi_chapter('Bab I §1.3.3','14–15',39)))
-        result='Kapasitas produksi padi perlu diperhatikan saat musim kering, sedangkan jagung memberi dukungan pasokan. Data produksi bukan data stok maupun konsumsi, sehingga tidak cukup untuk menyimpulkan kelangkaan beras.'
-    elif topic==3:
-        scope='Januari–Oktober 2026; IHK Umum dan harga pangan'
-        d=data(3,'ihk_kelompok_2026.csv')
-        u=d[d.kelompok.eq('Umum')].sort_values('bulan_no').set_index('bulan_no').ihk
-        c=d[d.kelompok.str.casefold().eq('perawatan pribadi dan jasa lainnya')].sort_values('bulan_no').set_index('bulan_no').ihk
-        add('Kondisi harga',
-            f'IHK Umum bergerak dari {fmt(u.loc[1])} ke {fmt(u.loc[10])} poin indeks (2022=100), naik {fmt(u.loc[10]-u.loc[1])} poin indeks atau {fmt(pct_change(u.loc[1],u.loc[10]))}% dibanding Januari. Oktober mencatat inflasi bulanan 0,07%, inflasi tahunan 3,09% dan inflasi tahun kalender 2,14%; ketiganya menggunakan pembanding berbeda.',(OCT_INFLASI,))
-        add('Mengapa harga meningkat atau menurun?',
-            'Februari (inflasi bulanan 0,95%): permintaan pangan menjelang Ramadan naik, sedangkan hujan mengganggu hasil panen/distribusi. Cabai rawit, ayam ras dan emas perhiasan mendorong inflasi. Juli (deflasi 0,26%): pasokan hortikultura membaik dan harga emas dunia turun. Oktober (inflasi 0,07%): terlambatnya musim hujan dan keterbatasan air menekan pasokan cabai dan tomat, serta mendorong kenaikan harga.',(FEB_INFLASI,FEB_BI,JUL_INFLASI,OCT_INFLASI))
-        add('Mengapa IHK Perawatan Pribadi dan Jasa Lainnya sering negatif?',
-            f'IHK kelompok ini mencapai {fmt(c.loc[2])} poin indeks pada Februari, lalu {fmt(c.loc[10])} pada Oktober, atau {signed(pct_change(c.loc[1],c.loc[10]))} dibanding Januari. Emas perhiasan merupakan salah satu komoditas yang memengaruhi kelompok ini. BPS melaporkan emas perhiasan turun 4,96% pada Juli dengan andil terhadap deflasi umum 0,11 poin persentase. Grafik memakai Januari sebagai pembanding; Agustus dapat naik dari Juli tetapi tetap di bawah Januari. Tidak semua penurunan terbukti disebabkan emas.',(JUL_EMAS,))
-        add('Dampak inflasi terhadap masyarakat dan pertumbuhan',
-            'Inflasi mengukur kenaikan harga barang dan jasa secara umum; bukan penyebab semua harga barang otomatis naik. Bila harga naik lebih cepat daripada pendapatan, daya beli riil menurun. Rumah tangga dapat mengurangi jumlah barang yang dibeli; ketidakpastian harga juga dapat menahan konsumsi dan investasi. BI menjelaskan kenaikan biaya bahan baku akibat harga impor atau kurs dapat diteruskan menjadi harga jual yang lebih tinggi. Besarnya dampak terhadap PDRB Jatim belum diukur oleh dataset ini.',(BI_INFLASI,))
-        result='Harga umum meningkat selama periode pengamatan, dengan faktor utama perubahan pasokan, permintaan, dan harga komoditas tertentu. Inflasi yang terjaga penting untuk daya beli; perubahan IHK kelompok bukan besarnya andil terhadap inflasi umum.'
-    elif topic==4:
-        scope='Triwulan I–III 2026; perbandingan triwulan II–III, seluruh sektor dan wilayah'
-        inv=data(4,'investasi_detail_2026.csv')
-        iq=inv.groupby('triwulan').investasi_rp_juta.sum()/1e6
-        im=inv.groupby(['status_penanaman_modal','triwulan']).investasi_rp_juta.sum().unstack(fill_value=0)/1e6
-        ix=inv.groupby(['nama_sektor','triwulan']).investasi_rp_juta.sum().unstack(fill_value=0)/1e6
-        diff=ix[3]-ix[2]
-        e=data(1,'pdrb_pengeluaran_2026.csv')
-        pm=e[e.triwulan.eq(3)&e.kategori.str.startswith('4.')].iloc[0]
-        add('Kondisi investasi',
-            f'Realisasi penanaman modal turun dari Rp {fmt(iq.loc[2])} menjadi Rp {fmt(iq.loc[3])} triliun ({signed(pct_change(iq.loc[2],iq.loc[3]))}). Total Januari–September hasil agregasi Rp {fmt(iq.sum())} triliun; sesuai dengan angka Rp110,5 triliun yang dipublikasikan BKPM setelah pembulatan satu desimal. DPMPTSP mencatat nilai Q2 Rp40,09 triliun; BI mencatat Q3 Rp37,83 triliun, meningkat 24,41% dibanding triwulan yang sama tahun lalu.',(BKPM_TOTAL,DPMPTSP_Q2,bi_chapter('Bab I §1.2.2','7–8',32)))
-        add('Mengapa realisasi triwulan III lebih rendah?',
-            f'PMDN berkurang Rp {fmt(abs(im.loc["PMDN",3]-im.loc["PMDN",2]))} triliun, sementara PMA bertambah Rp {fmt(im.loc["PMA",3]-im.loc["PMA",2])} triliun. Secara sektoral, penurunan terbesar tercatat pada {diff.idxmin()} (Rp {fmt(abs(diff.min()))} triliun); kenaikan terbesar pada {diff.idxmax()} (Rp {fmt(diff.max())} triliun). Ini membuktikan bagian perubahan total yang berasal dari modal dan bidang usaha. Alasan keputusan tiap perusahaan belum dipublikasikan dalam data LKPM, sehingga tidak tepat menyebut satu penyebab pasti.')
-        add('Kondisi yang menjelaskan aktivitas investasi',
-            'BI mengaitkan perlambatan pertumbuhan PMTB secara tahunan dengan investasi nonbangunan yang lebih lemah: pertumbuhan impor barang modal melambat (34,65% menjadi 7,01% YoY) dan survei investasi dunia usaha menurun. Pada saat yang sama pembangunan infrastruktur dan penanaman modal di sektor makanan, perumahan, serta kimia menopang investasi. Hal tersebut menjelaskan konteks kegiatan investasi, tetapi tidak membuktikan penyebab langsung penurunan nominal LKPM QtQ.',(bi_chapter('Bab I §1.2.2','7–8',32),))
-        add('Dampak bagi produksi dan pekerjaan',
-            f'PMTB pada PDRB triwulan III tumbuh {fmt(pm.pertumbuhan_qtq_persen)}% QtQ dan menyumbang {signed(pm.sumber_pertumbuhan_pp," poin persentase")}. Investasi produktif pada fasilitas dan mesin dapat meningkatkan kapasitas usaha dan membuka pekerjaan. BKPM juga menjelaskan peran realisasi investasi pada pembukaan kesempatan kerja; angka LKPM dan PMTB berbeda cakupan dan tidak dapat dijumlahkan.',(BKPM_TOTAL,))
-        result='Investasi tetap memberi dorongan bagi ekonomi melalui pembentukan aset produktif, meski pencatatan realisasi antartriwulan turun. Kenaikan tahunan dan penurunan dibanding triwulan II dapat terjadi bersamaan.'
-    elif topic==5:
-        scope='Januari–Oktober 2026; fokus triwulan II–III dan perubahan September–Oktober'
-        tr=data(5,'perdagangan_ringkasan_2026.csv').sort_values('bulan_no')
-        tq=tr[tr.bulan_no.le(9)].assign(triwulan=lambda x:(x.bulan_no-1)//3+1).groupby('triwulan')[['Ekspor','Impor','neraca_juta_usd']].sum()
-        s=data(5,'perdagangan_struktur_2026.csv')
-        td=s[s.bulan_no.between(4,9)].assign(triwulan=lambda x:(x.bulan_no-1)//3+1).groupby(['jenis','triwulan'])[['Migas','Non Migas']].sum()
-        x=td.loc[('Ekspor',3)]-td.loc[('Ekspor',2)];m=td.loc[('Impor',3)]-td.loc[('Impor',2)]
-        a=tr.set_index('bulan_no')
-        oct_nonmigas=s[s.jenis.eq('Ekspor')].set_index('bulan_no')['Non Migas']
-        ep=data(1,'pdrb_pengeluaran_2026.csv')
-        ep=ep[ep.triwulan.eq(3)].set_index('kategori').sumber_pertumbuhan_pp
-        add('Kondisi perdagangan',
-            f'Total ekspor US$ {fmt(tr.Ekspor.sum())} juta dan impor US$ {fmt(tr.Impor.sum())} juta; neraca {neraca_label(tr.neraca_juta_usd.sum()).lower()} US$ {fmt(abs(tr.neraca_juta_usd.sum()))} juta. Dibanding triwulan II, defisit triwulan III menyempit dari US$ {fmt(abs(tq.loc[2,"neraca_juta_usd"]))} menjadi US$ {fmt(abs(tq.loc[3,"neraca_juta_usd"]))} juta. Oktober surplus US$ {fmt(a.loc[10,"neraca_juta_usd"])} juta.')
-        add('Mengapa defisit menyempit?',
-            f'Ekspor nonmigas meningkat US$ {fmt(x["Non Migas"])} juta dan impor migas turun US$ {fmt(abs(m["Migas"]))} juta pada triwulan III terhadap II. BI dalam analisis tahunannya menjelaskan perlambatan impor migas berkaitan dengan persediaan, penyesuaian stok industri kilang dan efisiensi penggunaan energi. Ekspor tembaga, produk kimia dan hasil laut mendukung ekspor. Rujukan BI memakai YoY, bukan rincian sebab setiap perubahan nilai QtQ.',(bi_chapter('Bab I §1.2.3','8–10',33),))
-        add('Mengapa pada Oktober terjadi surplus?',
-            f'Dibanding September, ekspor Oktober naik {fmt(pct_change(a.loc[9,"Ekspor"],a.loc[10,"Ekspor"]))}% dan impor turun {fmt(abs(pct_change(a.loc[9,"Impor"],a.loc[10,"Impor"])))}%. Ekspor nonmigas bertambah US$ {fmt(oct_nonmigas.loc[10]-oct_nonmigas.loc[9])} juta, menjadi bagian terbesar kenaikan ekspor. Menurut BPS, dalam periode Januari–Oktober, tembaga mencatat peningkatan nilai ekspor terbesar dibanding tahun lalu. Keterangan itu mendukung struktur ekspor, tetapi tidak membuktikan porsi penyebab lonjakan Oktober terhadap September per komoditas.',(TRADE_OCT,))
-        add('Dampak bagi produksi dan harga',
-            f'Dalam PDRB, sumbangan bersih ekspor dan impor barang/jasa pada triwulan III adalah {signed(ep.loc["6. Ekspor Barang dan Jasa"]+ep.loc["7. Impor Barang dan Jasa"]," poin persentase")}. Permintaan ekspor dapat menopang aktivitas produksi. BI menjelaskan jika harga barang impor atau kurs dolar naik, biaya input dapat naik dan diteruskan ke konsumen. Namun nilai impor turun tidak selalu berarti harga barang turun; nilai perdagangan dipengaruhi kuantitas dan harga. Perdagangan luar negeri berbeda cakupan dari ekspor/impor dalam PDRB yang juga memuat antardaerah.',(BI_INFLASI,))
-        result='Perdagangan luar negeri masih defisit kumulatif, namun membaik pada triwulan III dan surplus Oktober. Defisit bukan otomatis kerugian: impor barang modal dan bahan baku dapat mendukung kegiatan produksi.'
-    else:
-        scope='Februari, Mei dan Agustus 2026; fokus Mei–Agustus'
-        l=data(6,'ketenagakerjaan_ringkasan_2026.csv').sort_values('bulan_no');l2,l3=l.iloc[1],l.iloc[2]
-        sec=data(6,'ketenagakerjaan_sektor_2026.csv').pivot(index='sektor',columns='bulan',values='persen')
-        edu=data(6,'tpt_pendidikan_2026.csv');smk=edu[edu.bulan.eq('Agustus')&edu.pendidikan.eq('SMK')].iloc[0]
-        add('Kondisi tenaga kerja',
-            f'TPT naik dari {fmt(l2.tpt)}% pada Mei menjadi {fmt(l3.tpt)}% pada Agustus ({signed(l3.tpt-l2.tpt," poin persentase")}). Penduduk bekerja berkurang dari {fmt(l2.bekerja_juta)} menjadi {fmt(l3.bekerja_juta)} juta orang dan penganggur bertambah dari {fmt(l2.pengangguran_juta)} menjadi {fmt(l3.pengangguran_juta)} juta orang. Dibanding Agustus 2025, BI menyebut TPT justru turun (3,88% menjadi 3,60%).',(LABOR_MEI,LABOR_AGS,bi_chapter('Bab V §5.2.1','86',111)))
-        add('Mengapa TPT meningkat dibanding Mei?',
-            f'Pangsa pekerja perdagangan turun dari {fmt(sec.loc["Perdagangan Besar dan Eceran","Mei"])}% ke {fmt(sec.loc["Perdagangan Besar dan Eceran","Agustus"])}%; porsi pekerja paruh waktu keseluruhan turun dari {fmt(l2.paruh_waktu)}% ke {fmt(l3.paruh_waktu)}%. Menurut BI, berkurangnya tanam saat kemarau dan berakhirnya pekerjaan musiman di pertanian serta perdagangan menahan penyerapan pekerja. Perubahan tersebut membantu menjelaskan berkurangnya penduduk bekerja; tidak semua pekerja musiman yang berhenti menjadi penganggur.',(bi_chapter('Bab V §5.2.1','86–87',111),))
-        add('Mengapa kondisi formal dan pengangguran bisa berbeda?',
-            f'Porsi pekerja formal naik dari {fmt(l2.formal)}% ke {fmt(l3.formal)}%. BI mengaitkan peningkatan kebutuhan pekerja dengan proyek konstruksi, kegiatan akomodasi/makan minum dan mobilitas. Meski sebagian jenis pekerjaan tumbuh, tidak semua pencari kerja memiliki keterampilan yang cocok. TPT SMK Agustus sebesar {fmt(smk.tpt)}%; kajian BI menyoroti ketidaksesuaian keahlian dan kebutuhan pekerjaan. Ini adalah faktor terkait, bukan penyebab pasti pengangguran setiap lulusan.',(bi_chapter('Bab V §5.2.1','87–88',112),bi_chapter('Bab V Boks 4','94–95',119)))
-        add('Dampak bagi ekonomi masyarakat',
-            'Kesempatan kerja yang terbatas berpotensi menekan pendapatan dan kemampuan belanja; perbaikan keterampilan dan penyerapan kerja produktif membantu memperluas manfaat pertumbuhan. Karena data survei hanya Februari, Mei dan Agustus, perubahan TPT tidak boleh dianggap sebagai ukuran langsung dampak PDRB satu triwulan.',(LABOR_AGS,))
-        result='Pasar kerja Agustus lebih lemah daripada Mei, tetapi membaik secara tahunan dan porsi pekerja formal meningkat. Pertumbuhan ekonomi perlu diikuti kesempatan kerja yang sesuai kebutuhan dunia usaha.'
-
-    accent,dark,_,soft,_=THEMES[topic]
-    title={1:'PDRB',2:'Produksi Pertanian dan Pangan',3:'Inflasi dan Harga Pangan',4:'Investasi',5:'Ekspor dan Impor',6:'Ketenagakerjaan'}[topic]
-    section('Ringkasan Hasil – '+title,'Analisis seluruh Jawa Timur · '+scope+' · tidak mengikuti filter grafik.')
-    rows=[]
-    for label,body,refs in blocks:
-        links=' · '.join(f'<a href="{esc(url)}" target="_blank" rel="noopener noreferrer">{esc(name)}</a>' for name,url in refs)
-        cite=f'<div class="analysis-ref"><b>Rujukan penjelasan:</b> {links}</div>' if links else '<div class="analysis-ref"><b>Dasar:</b> perhitungan indikator dari data dashboard; bukan bukti sebab-akibat di luar data.</div>'
-        rows.append(f'<div class="analysis-item"><h3>{esc(label)}</h3><p>{esc(body)}</p>{cite}</div>')
-    # Render contiguous HTML without indentation or blank lines (prevents Markdown code blocks).
-    css=(f'<style>.topic-analysis{{background:#fff;border:1px solid #D5E2EB;border-top:4px solid {accent};border-radius:14px;padding:8px 21px 16px;margin:4px 0 14px;}}'
-         f'.topic-analysis .analysis-item{{padding:15px 0;border-bottom:1px solid #E1E9F0;}}'
-         f'.topic-analysis h3{{color:{dark}!important;font:700 16px/1.4 Segoe UI,Arial,sans-serif!important;margin:0 0 7px!important;}}'
-         '.topic-analysis p{color:#263F50!important;font-size:14px!important;line-height:1.65;margin:0 0 8px!important;}'
-         '.topic-analysis .analysis-ref{font-size:12px;line-height:1.65;color:#516675;overflow-wrap:anywhere;}'
-         f'.topic-analysis .analysis-ref a{{color:{dark}!important;text-decoration:underline;font-weight:600;}}'
-         f'.topic-analysis .analysis-result{{background:{soft};color:#20394A;border-radius:9px;padding:12px 14px;margin-top:12px;font-size:14px;line-height:1.55;}}'
-         f'.topic-analysis .analysis-result b{{color:{dark};}}'
-         '@media(max-width:640px){.topic-analysis{padding:5px 13px 12px;}}</style>')
-    st.markdown(css+'<div class="topic-analysis">'+''.join(rows)+f'<div class="analysis-result"><b>Kesimpulan:</b> {esc(result)}</div></div>',unsafe_allow_html=True)
+    title, period, blocks, conclusion = TOPIC_SUMMARIES[topic]
+    section('Ringkasan Hasil – '+title, 'Seluruh Jawa Timur · '+period+' · ringkasan periode tetap, bukan hasil filter grafik.')
+    # Native Markdown prevents raw HTML/code blocks and isolates each topic.
+    with st.container(border=True):
+        for label, body, refs in blocks:
+            st.markdown('**'+label+'**\n\n'+body)
+            if refs:
+                st.markdown('**Rujukan penjelasan:** '+ ' · '.join(f'[{name}]({url})' for name,url in refs))
+        st.markdown('**Kesimpulan:** '+conclusion)
 
 
-# Nama sumber adalah nama publikasi/tabel, bukan nama CSV olahan.
-# Tautan katalog diberi label jelas bila halaman rilis spesifik belum terverifikasi.
 SOURCE_ROWS = {
  1: [
   ('BPS Jawa Timur', '[Seri 2010] PDRB Menurut Lapangan Usaha (17 Sektor) Triwulanan', 'Triwulan I–III 2026', 'https://jatim.bps.go.id/id/statistics-table/2/NDc5IzI%3D/-seri-2010--pdrb-menurut-lapangan-usaha--17-sektor--triwulanan.html', 'Tabel resmi'),
@@ -1107,6 +1025,7 @@ with st.sidebar:
         prefix=f'{i:02d}'
         # Inline Markdown code creates a separate number badge; native callbacks keep navigation functional.
         st.button(f'`{prefix}` {NAV_LABELS[i]}',key=f'nav_{i}',type='primary' if page==name else 'secondary',use_container_width=True,on_click=go,args=(name,))
+    st.toggle('Mode ringan grafik', key='light_charts', help='Gunakan grafik standar bila koneksi lambat atau grafik fokus tidak tampil.')
 if not (ROOT/TOPICS[1]).is_dir():st.error(f'Dataset enam topik belum lengkap. Periksa dashboard_data.zip.');st.stop()
 if page==NAMES[1]:
     header('Gambaran ekonomi Jawa Timur dilihat dari PDRB','Triwulan I–III','01 / PDRB')
@@ -1245,12 +1164,20 @@ elif page==NAMES[3]:
     f=go.Figure(go.Heatmap(z=heat.values,x=[MONTHS[i-1][:3] for i in heat.columns],y=heat.index.tolist(),colorscale=[[0,'#244A91'],[.5,'#F3F8FB'],[1,'#00847C']],zmid=0,colorbar=dict(title='%'),hovertemplate='%{y}<br>%{x}: %{z:.2f}%<extra></extra>'));f.update_layout(title='Perubahan IHK tiap kelompok terhadap Januari menurut bulan • %',margin=dict(l=190))
     hi=heat.stack().idxmax();lo=heat.stack().idxmin()
     chart(f,*ihk_keys,height=510,reading=f'Tertinggi: {hi[0]}, {MONTHS[hi[1]-1]} ({signed(heat.loc[hi])}); terendah: {lo[0]}, {MONTHS[lo[1]-1]} ({signed(heat.loc[lo])}).')
+    care=d[d.kelompok.str.casefold().eq('perawatan pribadi dan jasa lainnya')].sort_values('bulan_no')
+    if not care.empty:
+        c=care.ihk; moves=c.diff().dropna(); peak=care.loc[c.idxmax()]
+        below=int(c.iloc[1:].lt(c.iloc[0]).sum())
+        st.markdown(f'<div class="guide-panel"><h3>Kenapa IHK Perawatan Pribadi dan Jasa Lainnya sering minus?</h3><dl>'
+            f'<dt>Angka yang dibandingkan</dt><dd>Januari: {fmt(c.iloc[0])}; tertinggi {esc(peak.bulan)}: {fmt(peak.ihk)}; Oktober: {fmt(c.iloc[-1])} poin indeks (2022=100). Perubahan Januari–Oktober {signed(pct_change(c.iloc[0],c.iloc[-1]))}, atau {signed(c.iloc[-1]-c.iloc[0]," poin indeks")}. Sebanyak {below} bulan berada di bawah indeks Januari, tetapi perubahan bulanan hanya turun {int(moves.lt(0).sum())} dari {len(moves)} perbandingan; {int(moves.gt(0).sum())} kali naik.</dd>'
+            '<dt>Kenapa bisa turun?</dt><dd>Kelompok ini mencakup barang dan jasa perawatan pribadi serta barang pribadi lain, termasuk emas perhiasan. Pada Juli, BPS Jawa Timur melaporkan harga emas perhiasan turun 4,96% dengan andil deflasi umum 0,11 poin persentase. Hal ini membantu menjelaskan tekanan penurunan saat itu, tetapi bukan bukti bahwa semua penurunan bulanan disebabkan emas.</dd>'
+            '<dt>Jangan samakan grafiknya</dt><dd>Grafik terhadap Januari tetap minus apabila indeks masih di bawah Januari, sekalipun indeks naik dari bulan sebelumnya. Ini kelompok pengeluaran IHK, bukan sektor usaha PDRB. Untuk memastikan penyebab setiap bulan, dibutuhkan perubahan harga dan andil per komoditas dari rilis BPS.</dd></dl></div>',unsafe_allow_html=True)
     analysis_panel(3)
 elif page==NAMES[4]:
     header('Realisasi dan struktur investasi','Triwulan I–III','04 / INVESTASI')
     dataset_links(4)
     explain_topic(4)
-    st.caption('Total Januari–September Rp110,53 triliun selaras dengan publikasi BKPM Rp110,5 triliun setelah pembulatan. Validasi ini pada tingkat agregat provinsi.')
+    st.caption('Total investasi pada dashboard belum dicocokkan dengan angka total resmi.')
     d=data(4,'investasi_detail_2026.csv');q=st.multiselect('Triwulan (periode tiga bulan)',sorted(d.triwulan.unique()),default=sorted(d.triwulan.unique()),format_func=lambda v:{1:'I · Jan–Mar',2:'II · Apr–Jun',3:'III · Jul–Sep'}.get(v,str(v)),help='Pilih satu atau beberapa triwulan. Nilai investasi dijumlahkan pada periode yang dipilih.')
     d=d[d.triwulan.isin(q)].copy()
     if d.empty:st.warning('Pilih minimal satu triwulan.');analysis_panel(4);st.stop()
